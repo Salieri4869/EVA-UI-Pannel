@@ -8,8 +8,7 @@ EVA 风格的装甲风 HUD 倒计时／时钟界面。纯 HTML + CSS + 内联 SV
 
 ![EOE](./image/EOE.jpg)
 ![ROE](./image/ROE.jpg)
-
-![EVA-05](.\image\EVA-05.jpg)
+![EVA-05](./image/EVA-05.jpg)
 
 ---
 
