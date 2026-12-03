@@ -41,7 +41,8 @@ EVA 风格的装甲风 HUD 倒计时／时钟界面。纯 HTML + CSS + 内联 SV
     │   └── eva05.css
     └── font/
         ├── EVA-Matisse_Classic.ttf  # 日文字体（需自行放入）
-        └── HelveticaNeue-Bold.otf   # 英文字体（需自行放入）
+        ├── HelveticaNeue-Bold.otf   # 英文标题/大字（需自行放入）
+        └── Helvetica.ttf            # 英文 en 小字（需自行放入）
 ```
 
 ## 🚀 快速开始
@@ -49,7 +50,7 @@ EVA 风格的装甲风 HUD 倒计时／时钟界面。纯 HTML + CSS + 内联 SV
 ```bash
 git clone https://gitee.com/AmadeusC204/eva-ui-pannel.git
 cd eva-ui-pannel/src
-ls font/                          # 确认两个字体已就位
+ls font/                          # 确认三个字体已就位
 open 活動限界まで.html            # 双击打开即可
 ```
 
@@ -132,11 +133,11 @@ blueOpt{reserve,zero}  // 蓝滤镜在各场景的开关（F 键切）
 
 ## 🔤 字体
 
-日文标题用 **EVA Matisse Classic**，英文标签用 **Helvetica Neue Bold**（`font-weight:700`），两者都通过 `@font-face` 自托管。均为闭源商业字体，**仓库不含字体文件**：
+日文标题用 **EVA Matisse Classic**，英文标题/大字用 **Helvetica Neue Bold**（`font-weight:700`），内部/外部、主电源等 en 小字用 **Helvetica.ttf**（`@font-face` 名为 `EVA Helvetica`，对应 `--enThin`）。三者都通过 `@font-face` 自托管。均为闭源商业字体，**仓库不含字体文件**：
 
-- 请自行把 `EVA-Matisse_Classic.ttf` 和 `HelveticaNeue-Bold.otf` 放进 `src/font/`
-- 缺失时分别回退到系统 `serif` / `Arial`，布局不崩但失去原有字形味道
-- EVA-05 的标题是英文，走 Helvetica Neue Bold
+- 请自行把 `EVA-Matisse_Classic.ttf`、`HelveticaNeue-Bold.otf` 和 `Helvetica.ttf` 放进 `src/font/`
+- 缺失时分别回退到系统 `serif` / `Arial` / `Arial`，布局不崩但失去原有字形味道
+- EVA-05 的标题和标签都是英文，走 Helvetica Neue Bold（`--evaFont`），不使用 `--enThin`
 
 ## 🎨 自定义
 
@@ -147,7 +148,8 @@ blueOpt{reserve,zero}  // 蓝滤镜在各场景的开关（F 键切）
   --stageW:1300px; --stageH:600px;  /* 可见舞台 */
   --bleed:200px;                    /* 舞台左侧多出的 200px：左黑条刻度与斜槽画在这块 */
   --btnR:3px;                       /* 按钮圆角 */
-  --enFont:"Helvetica Neue",Arial,sans-serif;  /* 英文标签字体 */
+  --enFont:"Helvetica Neue",Arial,sans-serif;  /* 英文标题/大字字体 */
+  --enThin:"EVA Helvetica",Arial,sans-serif;   /* en 小字字体 */
 }
 ```
 
@@ -205,7 +207,7 @@ EVA-05 另有一套槽位，在 `body.roe.eva{…}`（eva05.css 第 21 章）；
 
 界面代码：MIT © 2026。
 
-`EVA-Matisse_Classic.ttf` 与 `HelveticaNeue-Bold.otf` 版权归各自原作者／发行方，请勿随仓库再分发，使用前请确保已获合法授权。
+`EVA-Matisse_Classic.ttf`、`HelveticaNeue-Bold.otf` 与 `Helvetica.ttf` 版权归各自原作者／发行方，请勿随仓库再分发，使用前请确保已获合法授权。
 
 ---
 

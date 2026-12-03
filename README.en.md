@@ -41,7 +41,8 @@ An Evangelion-inspired armored HUD countdown / clock. Pure HTML + CSS + inline S
     │   └── eva05.css
     └── font/
         ├── EVA-Matisse_Classic.ttf  # Japanese font (place it yourself)
-        └── HelveticaNeue-Bold.otf   # English font (place it yourself)
+        ├── HelveticaNeue-Bold.otf   # English titles / large labels (place it yourself)
+        └── Helvetica.ttf            # Small en labels (place it yourself)
 ```
 
 ## 🚀 Quick Start
@@ -49,7 +50,7 @@ An Evangelion-inspired armored HUD countdown / clock. Pure HTML + CSS + inline S
 ```bash
 git clone https://gitee.com/AmadeusC204/eva-ui-pannel.git
 cd eva-ui-pannel/src
-ls font/                          # make sure both fonts are in place
+ls font/                          # make sure all three fonts are in place
 open 活動限界まで.html            # double-click to run
 ```
 
@@ -132,11 +133,11 @@ These switch the look only; they do not drive the timer.
 
 ## 🔤 Font
 
-The Japanese title uses **EVA Matisse Classic** and English labels use **Helvetica Neue Bold** (`font-weight:700`); both are self-hosted via `@font-face`. They are closed commercial fonts, so **neither file is included in this repo**:
+The Japanese title uses **EVA Matisse Classic**, English titles / large labels use **Helvetica Neue Bold** (`font-weight:700`), and the small en labels (internal / external, power supply, etc.) use **Helvetica.ttf** (`@font-face` name `EVA Helvetica`, exposed as `--enThin`). All three are self-hosted via `@font-face`. They are closed commercial fonts, so **none of the files is included in this repo**:
 
-- Drop `EVA-Matisse_Classic.ttf` and `HelveticaNeue-Bold.otf` into `src/font/` yourself
-- Missing? They fall back to `serif` / `Arial` respectively — layout stays intact, but you lose the intended glyph flavor
-- EVA-05 titles are English, so they use Helvetica Neue Bold
+- Drop `EVA-Matisse_Classic.ttf`, `HelveticaNeue-Bold.otf` and `Helvetica.ttf` into `src/font/` yourself
+- Missing? They fall back to `serif` / `Arial` / `Arial` respectively — layout stays intact, but you lose the intended glyph flavor
+- EVA-05 uses Helvetica Neue Bold for both titles and labels (`--evaFont`); it does not use `--enThin`
 
 ## 🎨 Customization
 
@@ -147,7 +148,8 @@ The Japanese title uses **EVA Matisse Classic** and English labels use **Helveti
   --stageW:1300px; --stageH:600px;  /* visible stage */
   --bleed:200px;                    /* 200px extra on the left of the stage: hatches and the notch live there */
   --btnR:3px;                       /* button corner radius */
-  --enFont:"Helvetica Neue",Arial,sans-serif;  /* English label font */
+  --enFont:"Helvetica Neue",Arial,sans-serif;  /* English titles / large labels */
+  --enThin:"EVA Helvetica",Arial,sans-serif;   /* small en labels */
 }
 ```
 
@@ -205,7 +207,7 @@ EVA-05 has its own slot set in `body.roe.eva{…}` (eva05.css chapter 21); the r
 
 Interface code: MIT © 2026.
 
-`EVA-Matisse_Classic.ttf` and `HelveticaNeue-Bold.otf` are the property of their respective authors / publishers. Do not redistribute them with this repo; make sure you have a valid license before using them.
+`EVA-Matisse_Classic.ttf`, `HelveticaNeue-Bold.otf` and `Helvetica.ttf` are the property of their respective authors / publishers. Do not redistribute them with this repo; make sure you have a valid license before using them.
 
 ---
 

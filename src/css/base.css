@@ -20,6 +20,11 @@
   font-weight:700;
   font-display:block;
 }
+@font-face{
+  font-family:"EVA Helvetica";
+  src:url("../font/Helvetica.ttf")format("truetype");
+  font-display:block;
+}
 
 /* ── 02 重置 ─────────────────────────────────────────────── */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -31,7 +36,11 @@ html,body{height:100%;background:#000;overflow:hidden}
   --btnR:3px;
   --bleed:200px;
   --enFont:"Helvetica Neue",Arial,sans-serif;   /* 英文：Helvetica Neue Bold，缺字回退 Arial */
+  --enThin:"EVA Helvetica",Arial,sans-serif;    /* en 小字：Helvetica 常规体 */
   --innerW:calc(var(--stageW) + var(--bleed));
+  --colW:176px;      /* 右列方块宽：收窄 6px */
+  --colSubW:78px;    /* 裏コード方块宽：同步收窄 */
+  --colTickR:1392px; /* 右缘竖刻度：跟方块右缘 */
   /* 皮肤渐变的两层布局：顶部 48px 黑带铺满 inner，主渐变只铺可见舞台 */
   --rbStrip:0 0/var(--innerW) var(--stageH) no-repeat;
   --rbMain:var(--bleed) 0/var(--stageW) var(--stageH) no-repeat;
@@ -158,7 +167,7 @@ body.danger .deco .blk{filter:drop-shadow(0 0 4px rgba(255,40,20,.6))}
     var(--tick) 1144px 0/3px 100% no-repeat,
     var(--tick) 1199px 0/3px 100% no-repeat,
     var(--tick) 1303px 0/3px 100% no-repeat,
-    var(--tick) 1398px 0/3px 100% no-repeat;
+    var(--tick) var(--colTickR) 0/3px 100% no-repeat;
 }
 .tk.b2{
   left:0;top:506px;width:var(--innerW);height:8px;
@@ -170,7 +179,7 @@ body.danger .deco .blk{filter:drop-shadow(0 0 4px rgba(255,40,20,.6))}
     var(--tick) 1026.5px 0/3px 100% no-repeat,
     var(--tick) 1171.5px 0/3px 100% no-repeat,
     var(--tick) 1303px 0/3px 100% no-repeat,
-    var(--tick) 1398px 0/3px 100% no-repeat;
+    var(--tick) var(--colTickR) 0/3px 100% no-repeat;
 }
 
 .cy{fill:var(--cyFill)}
@@ -198,7 +207,7 @@ body.danger .gline{background:linear-gradient(90deg,#ff2a14,#ff6a2a);box-shadow:
 }
 .titleen{
   left:752px;top:150.5px;
-  font-family:var(--enFont);
+  font-family:var(--enThin);
   font-size:23px;line-height:28px;letter-spacing:normal;white-space:nowrap;
 }
 .titleato{left:530px;top:178px;font-size:28px;line-height:38px;font-weight:700}
@@ -221,7 +230,7 @@ body.clk .cd{display:none}
 
 /* ── 12 右列信息框 ───────────────────────────────────────── */
 .box{
-  position:absolute;left:1216px;width:182px;
+  position:absolute;left:1216px;width:var(--colW);
   border:2px solid var(--amber);background:#000;
   color:var(--amber);box-shadow:var(--glow);text-shadow:var(--glow);
 }
@@ -230,12 +239,17 @@ body.clk .cd{display:none}
 .powerbox{top:276px;height:42px;cursor:pointer}
 
 .mode{transition:opacity .3s,filter .3s}
-.mode .jp{position:absolute;left:8px;top:0;font-size:56px;font-weight:700;line-height:62px;white-space:nowrap}
+.mode .jp{position:absolute;left:8px;top:0;font-size:56px;font-weight:700;line-height:62px;white-space:nowrap;transform:scaleX(1.0536);transform-origin:0 50%}
 .mode .en{
   position:absolute;left:8px;bottom:0;
-  font-family:var(--enFont);
+  font-family:var(--enThin);
   font-size:24px;line-height:26px;
+  transform-origin:0 100%;
 }
+/* 大字沿用 .mode .jp 的比例与位置；英文墨迹贴齐大字左右缘 */
+:where(#modeInternal) .en{transform:translateX(4.33px) scaleX(.9349)}
+:where(#modeExternal) .en{transform:translateX(2.27px) scaleX(.8923)}
+body.reserve :where(#modeExternal) .en{transform:translateX(2.11px) scaleX(.9077)}
 .mode .zebra{
   position:absolute;top:0;bottom:0;right:0;width:40px;
   background:linear-gradient(-45deg,var(--zl) 0 12.5%,var(--zl2) 12.5% 25%,var(--zl) 25% 37.5%,var(--zl2) 37.5% 50%,var(--zl) 50% 62.5%,var(--zl2) 62.5% 75%,var(--zl) 75% 87.5%,var(--zl2) 87.5%);
@@ -245,11 +259,13 @@ body.clk .cd{display:none}
 /* 予備 选中块的白斜纹：ROE 下把 --zl 钉成白；红滤镜（.beast/.danger）不命中，回落到 19 章的红 */
 body.roe.reserve:not(.beast):not(.danger) .mode.active{--zl:#eef4ff}
 
-.powerbox .jp{position:absolute;left:6px;top:1px;font-size:19px;font-weight:700;line-height:22px;white-space:nowrap}
+/* 主电源两行：左缘距按钮 8px、右缘距按钮 8px */
+.powerbox .jp{position:absolute;left:6px;top:1px;font-size:19px;font-weight:700;line-height:22px;white-space:nowrap;transform:scaleX(.9412);transform-origin:0 50%}
 .powerbox .en{
   position:absolute;left:6px;bottom:2px;
-  font-family:var(--enFont);
+  font-family:var(--enThin);
   font-size:10.5px;line-height:13px;white-space:nowrap;
+  transform:translateX(3.28px) scaleX(.9344);transform-origin:0 100%;
 }
 .powerbox{transition:opacity .3s,filter .3s}
 .powerbox.off{animation:none;opacity:.42;filter:brightness(.72)}
@@ -268,7 +284,7 @@ body.roe .mode.dead{transform:none;background:none;--wall:0 0 0 0 rgba(0,0,0,0)}
 .mode.dead .jp,.mode.dead .en{opacity:0}
 .mode.dead .zebra{opacity:0}
 
-.sep{position:absolute;left:1216px;width:182px;height:10px}
+.sep{position:absolute;left:1216px;width:var(--colW);height:10px}
 .sep i{
   position:absolute;top:1px;width:3px;height:8px;background:var(--sepFill);
   box-shadow:var(--sepGlow);opacity:0;transition:opacity .14s linear;
@@ -332,7 +348,7 @@ body.pw .cell{transition:opacity .28s}
   transition:opacity .3s;
 }
 .subbox{
-  left:1312px;width:84px;
+  left:1312px;width:var(--colSubW);
   cursor:pointer;
   box-shadow:0 0 16px rgba(255,30,15,.8),inset 0 0 20px rgba(255,30,15,.15);
 }

@@ -106,13 +106,13 @@ body.roe.eva .box :is(.jp,.en){
   font-family:var(--evaFont);font-weight:700;color:var(--tf);white-space:nowrap;
   -webkit-text-stroke:1px var(--ts);text-shadow:0 0 6px rgba(255,225,110,.55);
 }
-/* 参考图里的英文是又高又窄、撑满按钮：大字 + 小字各自按宽度压到刚好填满斑马线左边 */
-body.roe.eva .mode .jp{font-size:52px;line-height:52px;top:2px;transform:scaleX(.48);transform-origin:0 50%;-webkit-text-stroke-width:1.6px}
-body.roe.eva #modeExternal .jp{transform:scaleX(.45)}
-body.roe.eva .mode .en{font-size:20px;line-height:22px;bottom:3px;transform:scaleX(.72);transform-origin:0 100%}
-body.roe.eva #modeExternal .en{transform:scaleX(.55)}
-body.roe.eva .powerbox .jp{font-size:20px;line-height:19px;top:1px;transform:scaleX(.9);transform-origin:0 50%}
-body.roe.eva .powerbox .en{font-size:20px;line-height:19px;bottom:1px;transform:scaleX(.9);transform-origin:0 100%}
+/* 按钮内字体配置 */
+body.roe.eva .mode .jp{font-size:52px;line-height:52px;top:2px;transform:scaleX(.4571);transform-origin:0 50%;-webkit-text-stroke-width:1.6px}
+body.roe.eva #modeExternal .jp{transform:scaleX(.4283)}
+body.roe.eva .mode .en{font-size:20px;line-height:22px;bottom:3px;transform:scaleX(.7121);transform-origin:0 100%}
+body.roe.eva #modeExternal .en{transform:scaleX(.5237)}
+body.roe.eva .powerbox .jp{font-size:20px;line-height:19px;top:1px;transform:scaleX(.855);transform-origin:0 50%}
+body.roe.eva .powerbox .en{font-size:20px;line-height:19px;bottom:1px;transform:scaleX(.8638);transform-origin:0 100%}
 /* 选中档 / 通电主電源：亮奶黄 + 弹起；未选中：偏红的暗面板 */
 body.roe.eva .mode.active,
 body.roe.eva .powerbox:not(.off){
