@@ -38,9 +38,9 @@ html,body{height:100%;background:#000;overflow:hidden}
   --enFont:"Helvetica Neue",Arial,sans-serif;   /* 英文：Helvetica Neue Bold，缺字回退 Arial */
   --enThin:"EVA Helvetica",Arial,sans-serif;    /* en 小字：Helvetica 常规体 */
   --innerW:calc(var(--stageW) + var(--bleed));
-  --colW:176px;      /* 右列方块宽：收窄 6px */
-  --colSubW:78px;    /* 裏コード方块宽：同步收窄 */
-  --colTickR:1392px; /* 右缘竖刻度：跟方块右缘 */
+  --colW:182px;      /* 右列方块宽 */
+  --colSubW:84px;    /* 裏コード方块宽 */
+  --colTickR:1398px; /* 右缘竖刻度：跟方块右缘 */
   /* 皮肤渐变的两层布局：顶部 48px 黑带铺满 inner，主渐变只铺可见舞台 */
   --rbStrip:0 0/var(--innerW) var(--stageH) no-repeat;
   --rbMain:var(--bleed) 0/var(--stageW) var(--stageH) no-repeat;
@@ -260,12 +260,12 @@ body.reserve :where(#modeExternal) .en{transform:translateX(2.11px) scaleX(.9077
 body.roe.reserve:not(.beast):not(.danger) .mode.active{--zl:#eef4ff}
 
 /* 主电源两行：左缘距按钮 8px、右缘距按钮 8px */
-.powerbox .jp{position:absolute;left:6px;top:1px;font-size:19px;font-weight:700;line-height:22px;white-space:nowrap;transform:scaleX(.9412);transform-origin:0 50%}
+.powerbox .jp{position:absolute;left:6px;top:1px;font-size:19px;font-weight:700;line-height:22px;white-space:nowrap;transform:translateX(3px) scaleX(.9412);transform-origin:0 50%}
 .powerbox .en{
   position:absolute;left:6px;bottom:2px;
   font-family:var(--enThin);
   font-size:10.5px;line-height:13px;white-space:nowrap;
-  transform:translateX(3.28px) scaleX(.9344);transform-origin:0 100%;
+  transform:translateX(6.28px) scaleX(.9344);transform-origin:0 100%;
 }
 .powerbox{transition:opacity .3s,filter .3s}
 .powerbox.off{animation:none;opacity:.42;filter:brightness(.72)}
