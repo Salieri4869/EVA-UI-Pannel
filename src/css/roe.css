@@ -232,22 +232,39 @@ body.roe .dangercell.on{
              border-color .26s,color .18s;
 }
 body.roe .dangercell.boot{
-  /* 红板就得配红壁，蓝壁会露馅（和告急态同一套厚度） */
-  --wall:var(--wallRedUp);
   transform:var(--lift);
-  border-color:rgba(255,120,135,.62);
-  box-shadow:var(--wall);
-  color:#ff3a4c;
-  text-shadow:var(--dstkGlow);
   transition:transform .18s cubic-bezier(.2,1.5,.4,1),box-shadow .18s,
              border-color .18s,color .18s;
 }
 body.roe .dangercell.boot::before{
+  /* 点亮要.boot 只维持到 4:59:80，回落走 .3s 渐变 */
+  transition:background .1s linear,border-color .1s linear,box-shadow .18s;
+}
+/* 红档：开机瞬闪 / 告急 / 獣化 / EVA05 */
+body.roe .dangercell.redboot{
+  --wall:var(--wallRedUp);
+  border-color:rgba(255,120,135,.62);
+  color:#ff3a4c;
+  text-shadow:var(--dstkGlow);
+  box-shadow:var(--wall);
+}
+body.roe .dangercell.redboot::before{
   border-color:rgba(255,120,135,.62);
   background:var(--subBg);
   box-shadow:var(--wall),0 0 16px rgba(255,30,50,.5);
-  /* 点亮要「啪」地一下（.boot 只维持到 4:59:80，没时间让它慢慢染红），回落仍走 .3s 渐变 */
-  transition:background .1s linear,border-color .1s linear,box-shadow .18s;
+}
+/* 蓝档：ROE 点内部 */
+body.roe .dangercell.blueboot{
+  --wall:var(--wallUp);
+  border-color:rgba(198,218,255,.46);
+  color:#ff3a4c;
+  text-shadow:none;
+  box-shadow:var(--wall);
+}
+body.roe .dangercell.blueboot::before{
+  border-color:var(--btnRim);
+  background:linear-gradient(180deg,rgba(146,174,232,.76),rgba(100,124,194,.84));
+  box-shadow:var(--wall);
 }
 body.roe .mode.active{
   background:var(--btnOnBg);

@@ -755,13 +755,21 @@ let clockTimeout = 0;
 /* ── 06 倒计时 ───────────────────────────────────────────── */
 /* DANGER 开机瞬闪：乱码起抬起点亮(.boot)，由 tick() 的 syncBootLook 按显示值收尾（先灭灯再落下），
    落定后保持按下相，直到最后 7 秒由 body.danger 重新点亮。 */
-function bootDanger(){
+/* 弹起：只管 .boot / .raised 的位移，颜色交给配色函数 */
+function bootDangerPop(){
   ui.dangerCell.classList.remove('raised');
   ui.dangerCell.classList.add('boot');
 }
 
+/* 配色：红档给开机瞬闪 / 告急 / 獣化 / EVA05，蓝档只给 ROE 点内部 */
+function bootDangerTint(blue){
+  const el=ui.dangerCell;
+  el.classList.toggle('blueboot', !!blue);
+  el.classList.toggle('redboot', !blue);
+}
+
 function clearBootDanger(){
-  ui.dangerCell.classList.remove('boot','raised');
+  ui.dangerCell.classList.remove('boot','raised','redboot','blueboot');
 }
 
 /* 4:59:80 灭灯（.boot → .raised）、4:59:74 落下*/
@@ -770,7 +778,7 @@ function syncBootLook(ms){
   if (left < BOOT_OFF_MS) return;
   const el = ui.dangerCell;
   if (el.classList.contains('boot')){
-    el.classList.remove('boot');
+    el.classList.remove('boot','redboot','blueboot');
     el.classList.add('raised');
   }
   if (left >= BOOT_DROP_MS) el.classList.remove('raised');
@@ -810,7 +818,8 @@ function startCountdown(){
   } else {
     drawScramble();
   }
-  bootDanger();                             /* 乱码一开始就抬起并点亮 */
+  bootDangerPop();                          /* 乱码一开始就抬起 */
+  bootDangerTint(roe && !eva05 && !beast);  /* ROE 普通内部走蓝档，其余走红档 */
 
   const startedAt = performance.now();
   let nextFrameAt = preLight + SCRAMBLE_HOLD;
