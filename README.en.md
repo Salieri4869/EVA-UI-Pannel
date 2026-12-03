@@ -154,7 +154,7 @@ ROE does not use those three; its palette is a set of slots in chapter 17, `body
 | `--plateD0 … --plateD3` | armor brightness, four levels (D0 darkest): walls, shadows, seam patches |
 | `--plateRim` | inner stroke / seam line |
 | `--boxBg / --btnOnBg / --powerOnBg / --btnOffBg` | mode boxes and power key fills |
-| `--gradbarBg / --glineBg` | divider bars |
+| `--glineBg` | divider bars |
 | `--titleC / --titleEnC` | the two title colors |
 
 ### Behavior constants (top of the JS)

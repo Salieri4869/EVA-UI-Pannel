@@ -181,17 +181,6 @@ body.pw .cy>use{opacity:1;transition-delay:var(--d,0ms)}
 
 .ye{fill:var(--yeFill);filter:var(--yeGlow)}
 
-/* ── 09 分界彩条 ─────────────────────────────────────────── */
-.gradbar{
-  position:absolute;left:1405px;top:146.7px;width:3px;height:353.3px;z-index:6;opacity:.95;
-  background:linear-gradient(180deg,#00e05a,#b8f000 28%,#ffc400 52%,#ff2020 76%,#b400ff);
-  box-shadow:0 0 13px rgba(255,200,60,.45),0 0 28px rgba(180,0,255,.25);
-  transition:background .4s;
-}
-body.danger .gradbar{
-  background:linear-gradient(180deg,#7a0000,#ff2020 35%,#8a0000 65%,#ff3030);
-  box-shadow:0 0 16px rgba(255,30,20,.6);
-}
 .gline{
   left:568px;top:500px;width:840px;height:4px;
   background:linear-gradient(90deg,#ffe600,#6fcf3a);

@@ -13,7 +13,7 @@ body{
 /* 獣化图层：两张 canvas 与那张静态坏块 SVG 共用同一套铺满 + 淡入 */
 .fx,.fxfixed{position:absolute;inset:0;width:var(--innerW);height:var(--stageH);pointer-events:none;opacity:0;transition:opacity .2s}
 body.beast .fx,body.beast .fxfixed{opacity:1}
-.pshadow,.pwall,.pwall2{transition:fill .35s}
+.pshadow{transition:fill .35s}
 
 /* ── 背景：整屏红滤镜（同一支 --rb3） ─────────────────────── */
 body.beast:where(:not(.blue)) .charge.red,
@@ -60,10 +60,9 @@ body.roe:is(.beast,.danger):where(:not(.blue)){
 /* ── 装甲板：7 个槽位，消费规则在 17 章。D0→D3 明度递增；三档玻璃半透明，与这四档不共轴 ── */
 body.roe:is(.beast,.danger):where(:not(.blue)){
   --plateTop:#2a0a12; --plateMid:#34101a; --plateBot:#4e1222;
-  --plateD0:#16030a;  --plateD1:#3a0610;  --plateD2:#3a0612;  --plateD3:#6a0f1e;
+  --plateD0:#16030a;  --plateD1:#3a0610;
   --plateRim:rgba(255,120,130,.28);
-  --gradbarBg:linear-gradient(180deg,#ff6a72,#c0182a);
-  --gradbarSh:0 0 8px rgba(255,50,70,.45);
+
   --glineBg:linear-gradient(90deg,#ff5a6a,#ff2030);
   --glineSh:0 0 7px rgba(255,40,60,.6);
   --titleC:#ff3a4c; --titleEnC:#ff3a4c;

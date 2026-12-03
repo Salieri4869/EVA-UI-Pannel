@@ -38,14 +38,10 @@ body.roe.eva{
   /* 装甲板：暗暖色；D0 = 底部条（半透明，和别的板一样透出圆点） */
   --plateTop:#2a0a06; --plateMid:#2c1c06; --plateBot:#3c3a0a;
   --plateD0:#000;
-  --plateD1:#4a2208; --plateD2:#3a2606; --plateD3:#6b4d10;
+  --plateD1:#4a2208;
   --plateCast:#0a0300;
   --plateRim:rgba(0,0,0,0);   /* 描边改由 .blk 负责（见下） */
-  /* 分界彩条 */
-  --gradbarBg:linear-gradient(180deg,#d8f03a,#ffbe22 45%,#ff6a18 75%,#ff2a18);
-  --gradbarSh:0 0 12px rgba(255,190,40,.5),0 0 26px rgba(255,80,20,.3);
-  --glineBg:linear-gradient(90deg,#f4e83c,#ff7a20);
-  --glineSh:0 0 6px rgba(255,190,40,.55);
+
   /* 提示条 */
   --hintC:#ffd978; --hintGlow:0 0 8px rgba(255,170,40,.5);
   --hintBg:rgba(24,14,2,.92); --hintRim:rgba(255,220,120,.45);
@@ -82,9 +78,6 @@ body.roe.eva .deco .blk{
 body.roe.eva .deco .themehot:hover{stroke:#fff6b0;fill:rgba(255,220,120,.12)}
 body.roe.eva .deco .themehot:focus-visible{stroke:#ffe27a}
 body.roe.eva .themetag{font-size:20px;letter-spacing:.06em;text-shadow:0 2px 5px rgba(40,20,0,.6)}
-
-/* 右边的竖彩条去掉；下方的充能线沿用 ROE 的渐变 + 发光（变量在 21 章已给成黄橙） */
-body.roe.eva .gradbar{display:none}
 
 /* ── 标题：英文空心发光字；ACTIVE TIME 的字高 / 字宽 = ROE 的「活動限界まで」 ── */
 body.roe.eva :is(.titlejp,.titleen,.titleato){

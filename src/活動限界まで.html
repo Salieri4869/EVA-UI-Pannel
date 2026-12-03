@@ -95,13 +95,15 @@
         <rect x="508" y="419" width="897" height="52" fill="url(#gFeather)"/>
         <use href="#legCut" fill="#000"/>   <!-- 斜腿右侧一带：旧的浅蓝落影不要，改由 mCast 的暗影 -->
       </mask>
+      <filter id="fBlur"><feGaussianBlur stdDeviation="8"/></filter>
+      <!-- 侧壁的遮罩：白色区域内才画侧壁影子。底板往下重叠 1 单位，遮罩在大板 y=420 的拼缝处不会漏出细线 -->
       <mask id="mWall" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1700" height="800">
         <rect x="-100" y="-100" width="1700" height="800" fill="#fff"/>
         <use href="#platePath" fill="#000"/>
-        <rect x="518" y="419" width="887" height="13" fill="#000"/>
-        <use href="#legCut" fill="#000"/>   <!-- 斜腿右侧一带：亮蓝侧壁不要（参考图里这一侧是暗影，没有亮壁） -->
+        <use href="#dangerGlass" fill="#000" transform="translate(0 -1)"/>
+        <rect x="518" y="419" width="677" height="70" fill="#000"/>
+        <use href="#legCut" fill="#000"/>
       </mask>
-      <filter id="fBlur"><feGaussianBlur stdDeviation="8"/></filter>
       <!-- 右下底板的玻璃形体：与 .deco 里 .dangerPlate 同一轮廓，y 取 420（大板在 ROE 无描边） -->
       <path id="dangerGlass" d="M1195,420 H1405 V489 H1195 Z M1195,420 V426 A6,6 0 0 0 1189,420 Z M1195,488 H1189 A6,6 0 0 0 1195,482 Z M1405,488 V482 A6,6 0 0 0 1411,488 Z"/>
       <!-- 玻璃体 = 大板 + 右下底板；两块不重叠，半透明停靠不会叠双份 -->
@@ -134,9 +136,9 @@
     <g mask="url(#mShadow)">
       <use class="pshadow" href="#platePath" transform="translate(10 2)" fill="#1a1c70" opacity=".38" filter="url(#fBlur)"/>
     </g>
+    <!-- 侧壁 = #panelBody 自身的 drop-shadow（与装甲板 .blk 同一套 CSS 手段：单一线廓，不会在两块板的拼缝处露线） -->
     <g mask="url(#mWall)">
-      <use class="pwall" href="#platePath" transform="translate(5 7)" fill="#1c2066"/>
-      <use class="pwall2" href="#platePath" transform="translate(2 3)" fill="#343a9c"/>
+      <use class="wallSrc" href="#panelBody" fill="#000"/>
     </g>
     <g mask="url(#mCast)">
       <use class="castShadow" href="#panelBody" transform="translate(0 2)" fill="#00001c" opacity=".62" filter="url(#fCast)"/>
@@ -155,11 +157,6 @@
       <rect id="barY" width="2" height="10"/>
       <rect id="barH" width="7" height="2"/>
       <rect id="barR" x="-1.5" y="-3.5" width="2" height="7" transform="rotate(30)"/>
-      <rect id="dangerEdge" x="1195" y="420" width="210" height="69"/>
-      <filter id="fBlurX" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
-      <mask id="mEdgeStrip" maskUnits="userSpaceOnUse" x="1300" y="400" width="200" height="120">
-        <rect x="1403" y="420" width="97" height="69" fill="#fff"/>
-      </mask>
     </defs>
 
     <polygon class="floorPlate" aria-hidden="true" points="440,600 560,488 1500,488 1500,600"/>
@@ -170,11 +167,6 @@
           role="button" tabindex="0" aria-label="切换视图：倒计时 / 24H / 12H"/>
     <polygon class="blk"  aria-hidden="true" points="515,118 742,118 759.4,146.7 1405,146.7 1405,420 583,420 583,222 515,222"/>
     <path class="eva05Glass" aria-hidden="true" d="M515,421 H1195 V488 H560 L440,600 H388.9 L433,537.5 L437,530.5 Z"/>
-    <g class="dangerCast" aria-hidden="true" mask="url(#mEdgeStrip)">
-      <use class="d0s"  href="#dangerEdge" transform="translate(10 2)" fill="#1a1c70" opacity=".38" filter="url(#fBlurX)"/>
-      <use class="d0w"  href="#dangerEdge" transform="translate(5 7)"  fill="#1c2066"/>
-      <use class="d0w2" href="#dangerEdge" transform="translate(2 3)"  fill="#343a9c"/>
-    </g>
     <path class="dangerPlate" aria-hidden="true" d="M1195,421 H1405 V489 H1195 Z
          M1195,421 V427 A6,6 0 0 0 1189,421 Z
          M1195,488 H1189 A6,6 0 0 0 1195,482 Z
@@ -203,7 +195,7 @@
       <use href="#bar" x="760" y="136"/>
       <use href="#bar" x="1011" y="136"/>
       <use href="#bar" x="1216" y="136"/>
-      <use href="#bar" x="1396" y="136"/>
+      <use href="#bar" x="1395" y="136"/>
       <use href="#bar" x="476" y="152"/>
       <use href="#bar" x="481" y="152"/>
       <use href="#bar" x="503" y="212"/>
@@ -302,7 +294,7 @@
   <div class="box mode inactive dead" id="modeExternal" role="button" tabindex="0">
     <div class="jp">外部</div><div class="en">EXTERNAL</div><i class="zebra"></i>
   </div>
-  <div class="sep sm" style="top:413px;--d:260ms"><i class="l"></i><i class="r"></i></div>
+  <div class="sep" style="top:410px;--d:260ms"><i class="l"></i><i class="r"></i></div>
 
   <!-- ═══ 功能按钮 ═══ -->
   <div class="cell" data-bar="0" style="left:628px"  role="button" tabindex="0"><span class="txt">STOP</span><div class="redbar"></div></div>

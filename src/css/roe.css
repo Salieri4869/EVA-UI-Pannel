@@ -14,9 +14,12 @@ body.roe .inner,body.roe .leftbezel,body.roe .leftbar{background:#03031a}
 .plate{position:absolute;inset:0;width:var(--innerW);height:var(--stageH);overflow:visible;pointer-events:none;opacity:0;transition:opacity .45s ease}
 body.roe .plate{opacity:1}
 
-/* 右下底板右侧的落影/侧壁：只在 ROE 显形，配色跟着装甲板走 */
-.dangerCast{opacity:0;pointer-events:none;transition:opacity .45s ease}
-body.roe .dangerCast{opacity:1}
+/* 立体感：玻璃体整圈向外发一层黑色柔光，参数与 .castShadow 一致
+   （#00001c / 不透明度 .62 / σ=4.5≈9px / 下移 2），右缘与斜腿那边的阴影同一个质感。
+   ⛔ 不要再改回 translate 副本：两块板的轮廓在拼缝处会各画一份，接缝必然露线。 */
+body.roe .plate .wallSrc{
+  filter:drop-shadow(0 2px 9px rgba(0,0,28,.62));
+}
 
 .deco .themehot{cursor:pointer;outline:none}
 .deco .themehot:hover{stroke:#ffe8b4;filter:drop-shadow(0 0 8px rgba(255,190,70,.95))}
@@ -98,20 +101,16 @@ body.roe{
   --hintRim:rgba(150,175,255,.45);
   --hintTab:0 8px 24px rgba(0,0,0,.6),0 0 16px rgba(90,130,255,.22);
 
-  /* 装甲槽位：三套皮肤只填这 8 个，消费规则在 17 章末。
+  /* 装甲槽位：三套皮肤只填这 7 个，消费规则在 17 章末。
      ⛔ EOE 下这些规则不匹配（都带 body.roe 前缀），SVG 上的 fill= / stop-color= 才是 EOE 的值，别删。 */
   --plateTop:#0a0a2c;   /* #gPanel stop1：右上端，最暗 */
   --plateMid:#10103e;   /* #gPanel stop2：中部 */
   --plateBot:#22227e;   /* #gPanel stop3：左下斜槽端，最亮 */
   --plateD0:#0a0a34;    /* 大板 .floorPlate：最暗 */
-  --plateD1:#1a1c70;    /* 落影 .pshadow / 右下 .d0s */
-  --plateD2:#1c2066;    /* 侧壁 .pwall / 右下 .d0w */
-  --plateD3:#343a9c;    /* 内壁 .pwall2 / 右下 .d0w2：最亮 */
+  --plateD1:#1a1c70;    /* 落影 .pshadow */
   --plateCast:#00001c;  /* 玻璃投影 .castShadow / .castShadowLeg：三套皮肤同值，要分肤色改这里 */
   --plateRim:rgba(160,175,255,.28);   /* .prim 描边 */
   /* 分界彩条 */
-  --gradbarBg:linear-gradient(180deg,#7df0ff,#2ab0ec 55%,#2f6fe6);
-  --gradbarSh:0 0 10px rgba(60,200,255,.65),0 0 24px rgba(40,140,255,.35);
   --glineBg:linear-gradient(90deg,#ff7ccf,#b17cff 60%,#7a8cff);
   --glineSh:0 0 7px rgba(200,120,255,.55);
   /* 按钮底色：--btnOnBg 给选中档位，--powerOnBg 单独给主電源（ROE 同色、蓝滤镜不同，故不合并） */
@@ -134,21 +133,17 @@ body.roe:not(.pw) .bk,
 body.roe:not(.pw) .cut{opacity:0}
 
 /* ── 装甲槽位消费：19 / 20 章只负责填值 ─────────────────────
-   ⛔ 同一变量有多处消费点（主面板 / 右下侧壁），必须同值，拆开写拐角会露硬边。 */
+   ⛔ 主面板与右下底板共用 #panelBody 这一份填充，不能拆成两条规则。 */
 body.roe #gPanel .gp0{stop-color:var(--plateTop)}
 body.roe #gPanel .gp1{stop-color:var(--plateMid)}
 body.roe #gPanel .gp2{stop-color:var(--plateBot)}
-body.roe .pshadow,
-body.roe .dangerCast .d0s{fill:var(--plateD1)}
-body.roe .pwall,
-body.roe .dangerCast .d0w{fill:var(--plateD2)}
-body.roe .pwall2,
-body.roe .dangerCast .d0w2{fill:var(--plateD3)}
+body.roe .pshadow{fill:var(--plateD1)}
 body.roe .castShadow,
 body.roe .castShadowLeg{fill:var(--plateCast)}
 body.roe .prim{stroke:var(--plateRim)}
+/* 落影的模糊层在紫底 / 圆点上会散成毛边，只保留硬边层叠 */
+body.roe .plate .pshadow{display:none}
 
-body.roe .gradbar{background:var(--gradbarBg);box-shadow:var(--gradbarSh)}
 body.roe .gline{background:var(--glineBg);box-shadow:var(--glineSh)}
 
 .glow{transition:color .35s}

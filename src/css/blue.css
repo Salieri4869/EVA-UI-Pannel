@@ -13,7 +13,7 @@ body.roe.blue .charge.blue{opacity:1}
 body.roe.blue{
   /* 原色：亮 / 浅 / 字 / 中；深色底板四档；光晕 rgb */
   --blueHi:#b8c8ff; --blueLt:#9db2ff; --blueTx:#86a0ff; --blueMd:#5d78ff;
-  --blueD0:#05052a; --blueD1:#080840; --blueD2:#0a0a48; --blueD3:#1a1a86;
+  --blueD0:#05052a; --blueD1:#080840;
   --blueG:70,100,255;
   /* 复用的组合 */
   --blueBloom:drop-shadow(2px 3px 1px rgba(0,0,40,.6)) drop-shadow(0 0 5px rgba(var(--blueG),.55)) drop-shadow(0 0 14px rgba(50,70,255,.28));
@@ -46,10 +46,7 @@ body.roe.blue :is(.inner,.leftbezel,.leftbar){background:#03032a}
 body.roe.blue{
   --plateTop:#0c0c52; --plateMid:#13136a; --plateBot:#1c1c8a;
   --plateD0:var(--blueD0); --plateD1:var(--blueD1);
-  --plateD2:var(--blueD2); --plateD3:var(--blueD3);
   --plateRim:rgba(140,165,255,.28);
-  --gradbarBg:linear-gradient(180deg,var(--blueLt),#2a3ee0);
-  --gradbarSh:0 0 8px rgba(var(--blueG),.5);
   --glineBg:linear-gradient(90deg,var(--blueTx),#3a4cff);
   --glineSh:0 0 7px rgba(60,90,255,.6);
   --titleC:var(--blueLt); --titleEnC:var(--blueLt);

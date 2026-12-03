@@ -154,7 +154,7 @@ ROE 的配色不走这三个，而是第 17 章 `body.roe{…}` 里的槽位：
 | `--plateD0 … --plateD3` | 装甲四档明度（D0 最暗）：侧壁、落影、补缝 |
 | `--plateRim` | 内描边 / 补缝线 |
 | `--boxBg / --btnOnBg / --powerOnBg / --btnOffBg` | 模式框与主電源底色 |
-| `--gradbarBg / --glineBg` | 分界彩条 |
+| `--glineBg` | 分界彩条 |
 | `--titleC / --titleEnC` | 标题两档字色 |
 
 ### 行为常量（JS 顶部）
