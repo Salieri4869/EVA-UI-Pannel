@@ -40,7 +40,7 @@
   <div class="charge alt"></div>
   <div class="charge red"></div>
   <div class="charge blue"></div>
-  <div class="charge eva"></div>
+  <div class="charge eva05"></div>
   <div class="leftbezel"></div>
   <div class="leftbar"></div>
 
@@ -734,7 +734,7 @@ const isInternal = () => mode === MODE_INTERNAL || mode === MODE_ZERO;
 const blueOpt = { reserve:true, zero:false };   // 蓝滤镜各场景的开关（F 键切）：予備默认开，内部归零默认关
 let viewMode = VIEW_COUNTDOWN;
 let roe     = false;
-let eva     = false;   /* ROE EVA05 = roe 的变体（roe 与 eva 同时为 true）：无獣化 / 予備 / 蓝滤镜 / 整屏红色告急 */
+let eva05   = false;   /* ROE EVA05 = roe 的变体（roe 与 eva05 同时为 true）：无獣化 / 予備 / 蓝滤镜 / 整屏红色告急 */
 let beast   = false;
 
 /* 功能条：null = 跟模式推导（内部→RACING / 外部→NORMAL / 归零→STOP）；手动点过就记住，模式一变即清空 */
@@ -745,6 +745,7 @@ let endTime     = 0;
 let isDanger    = false;
 let isRunning   = false;
 let isFrozen    = false;
+const debugForce = { danger:null, blue:null };   /* 控制台锁定项：null = 交回状态机，true/false = 强制开/关 */
 
 let countdownRaf = 0;
 let scrambleRaf  = 0;
@@ -789,10 +790,8 @@ function tick(now){
 function triggerZero(){
   isRunning = false;
   countdownRaf = 0;
-  mode = MODE_ZERO;
   blueOpt.zero = false;   // 每次归零都回到默认关，按 F 手动开启
-  barOverride = null;
-  render();
+  applyMode(MODE_ZERO);
 }
 
 function setLive(on){ ui.segWrap.classList.toggle('live', on); }
@@ -909,13 +908,14 @@ function stopClock(){
 /* ── 08 渲染 ─────────────────────────────────────────────── */
 /* 蓝滤镜当前属于哪个场景：'reserve'（ROE 予備）/ 'zero'（ROE 内部归零）/ null */
 function blueScope(){
-  if (!roe || beast || eva) return null;
+  if (!roe || beast || eva05) return null;
   if (mode === MODE_RESERVE) return 'reserve';
   if (mode === MODE_ZERO && viewMode === VIEW_COUNTDOWN) return 'zero';
   return null;
 }
-/* 蓝滤镜是否生效：场景开关为开；予備遇到告急时让位给红滤镜（归零则蓝滤镜优先） */
+/* 蓝滤镜是否生效：控制台锁定优先；否则场景开关为开。予備遇告急让位给红滤镜（归零则蓝滤镜优先） */
 function blueActive(){
+  if (debugForce.blue !== null) return debugForce.blue;
   const k = blueScope();
   return !!k && blueOpt[k] && !(k === 'reserve' && isDanger && viewMode === VIEW_COUNTDOWN);
 }
@@ -926,19 +926,20 @@ function syncBody(){
   const isClock = viewMode !== VIEW_COUNTDOWN;
   const blue = blueActive();
   cls.toggle('roe', roe);
-  cls.toggle('eva', eva);
+  cls.toggle('eva05', eva05);
   cls.toggle('beast', beast);
   cls.toggle('pw', isPowered());
   cls.toggle('clk', isClock);
   cls.toggle('zero', mode === MODE_ZERO);
   cls.toggle('reserve', mode === MODE_RESERVE);
   cls.toggle('blue', blue);
-  cls.toggle('danger', isDanger && !isClock && !blue && !eva);
-  cls.toggle('edanger', isDanger && !isClock && eva);   /* EVA05：只让 DANGER 格弹出，不整屏变红 */   /* 内部归零开了蓝滤镜时，让出红色告急 */
+  cls.toggle('danger', isDanger && !isClock && !blue && !eva05);
+  cls.toggle('edanger', isDanger && !isClock && eva05);   /* EVA05：只让 DANGER 格弹出，不整屏变红 */
   document.body.dataset.mode = isInternal() ? 'internal' : 'external';
 }
 
 function setDanger(on){
+  if (debugForce.danger !== null) return;
   if (isDanger === on) return;
   isDanger = on;
   syncBody();
@@ -972,14 +973,14 @@ function render(){
   const isReserve = mode === MODE_RESERVE;
   const zero = mode === MODE_ZERO;
 
-  if (!roe || !powered || eva) beast = false;           /* 归一：獣化只在通电的 ROE 下成立 */
+  if (!roe || !powered || eva05) beast = false;           /* 归一：獣化只在通电的 ROE 下成立 */
   syncBody();
   applySegShape(roe);   /* EVA05 的段形同 ROE */
-  ui.themeTag.textContent = eva ? 'EVA-05' : (roe ? 'ROE' : 'EOE');
+  ui.themeTag.textContent = eva05 ? 'EVA-05' : (roe ? 'ROE' : 'EOE');
 
-  syncTitle(ui.titleJP, (eva ? EVA_TITLE_JP : TITLE_JP)[isClock ? 1 : 0]);
-  syncTitle(ui.titleEN, (eva ? EVA_TITLE_EN : TITLE_EN)[isClock ? 1 : 0]);
-  if (eva){
+  syncTitle(ui.titleJP, (eva05 ? EVA_TITLE_JP : TITLE_JP)[isClock ? 1 : 0]);
+  syncTitle(ui.titleEN, (eva05 ? EVA_TITLE_EN : TITLE_EN)[isClock ? 1 : 0]);
+  if (eva05){
     ui.intJP.textContent = 'INTERNAL';          ui.intEN.textContent = 'POWER SUPPLY';
     ui.pwJP.textContent  = 'MAIN POWER';        ui.pwEN.textContent  = 'SUPPLY SYSTEM';
     ui.extJP.textContent = 'EXTERNAL';          ui.extEN.textContent = 'CURRENT COLLECTOR';
@@ -1010,12 +1011,23 @@ function render(){
     drawClock(viewMode === VIEW_CLOCK_12);
     if (powered) startClock(); else stopClock();
   } else {
-    syncTitle(ui.titleAto, eva ? '' : 'あと');
+    syncTitle(ui.titleAto, eva05 ? '' : 'あと');
     stopClock();
   }
 
   syncCountdown();
   if (beast) startBeast(); else stopBeast();
+}
+
+/* 模式变更的统一收尾：可选改 mode，清手动档位并重渲染 */
+function applyMode(next){
+  if (next !== undefined) mode = next;
+  barOverride = null;
+  render();
+}
+/* 予備不支持当前操作时退回外部（时钟 / EVA05 共用） */
+function exitReserve(){
+  if (mode === MODE_RESERVE) mode = MODE_EXTERNAL;
 }
 
 /* ── 09 交互 ─────────────────────────────────────────────── */
@@ -1028,34 +1040,31 @@ function bindActivate(el, handler){
 
 /* 主電源：开 / 关都回到初始态（内部、予備、归零、视图全部复位） */
 function onPowerClick(){
-  mode = isPowered() ? MODE_OFF : MODE_EXTERNAL;
+  const next = isPowered() ? MODE_OFF : MODE_EXTERNAL;
   viewMode = VIEW_COUNTDOWN;
-  barOverride = null;
-  render();
+  applyMode(next);
   if (isPowered()) runPowerSequence();
 }
 
 /* 内部：只有已通电、且当前不是「已经在内部」时才生效 */
 function onInternalClick(){
   if (mode === MODE_OFF || mode === MODE_INTERNAL) return;   /* 归零时再点 = 重新开始 */
-  mode = MODE_INTERNAL;
-  barOverride = null;
-  render();
+  applyMode(MODE_INTERNAL);
 }
 
 /* 外部 / 予備 是同一块按钮：内部时点它先退到外部，再点一次才进予備 */
 function onExternalClick(){
   if (mode === MODE_OFF) return;
-  if (isInternal()){ mode = MODE_EXTERNAL; barOverride = null; render(); return; }   /* 内部 → 外部：回到外部的默认档 */
+  if (isInternal()){ applyMode(MODE_EXTERNAL); return; }   /* 内部 → 外部：回到外部的默认档 */
   if (viewMode !== VIEW_COUNTDOWN) return;
-  if (eva) return;                                            /* EVA05 没有予備 */
+  if (eva05) return;                                            /* EVA05 没有予備 */
   mode = mode === MODE_RESERVE ? MODE_EXTERNAL : MODE_RESERVE;
   render();
 }
 
 function onClockClick(){
   viewMode = (viewMode + 1) % VIEW_COUNT;
-  if (viewMode !== VIEW_COUNTDOWN && mode === MODE_RESERVE) mode = MODE_EXTERNAL;
+  if (viewMode !== VIEW_COUNTDOWN) exitReserve();
   render();
   crossFade();
 }
@@ -1063,8 +1072,8 @@ function onClockClick(){
 function onThemeClick(){
   /* EOE → ROE → ROE EVA05 → EOE */
   if (!roe) roe = true;
-  else if (!eva){ eva = true; if (mode === MODE_RESERVE) mode = MODE_EXTERNAL; }
-  else { roe = false; eva = false; }
+  else if (!eva05){ eva05 = true; exitReserve(); }
+  else { roe = false; eva05 = false; }
   render();
 }
 
@@ -1199,7 +1208,7 @@ function onSubbox(event){
     window.open(SUB_URL, '_blank');
     return;
   }
-  if (!roe || eva || !isPowered()) return;
+  if (!roe || eva05 || !isPowered()) return;
   beast = !beast;
   render();
 }
@@ -1227,6 +1236,40 @@ addEventListener('resize', () => {
   fitQueued = true;
   requestAnimationFrame(fitPanel);
 }, { passive: true });
+
+/* 控制台调试入口：EVA.set({...}) 改状态并统一走 render()。
+   mode: off / external / reserve / internal / zero；clock: true(24H) / 12 / false(倒计时)。
+   danger / blue: true、false 或 null（null = 交回状态机）。 */
+const MODE_BY_NAME = { off:MODE_OFF, external:MODE_EXTERNAL, reserve:MODE_RESERVE, internal:MODE_INTERNAL, zero:MODE_ZERO };
+const MODE_NAME = ['off','external','reserve','internal','zero'];
+window.EVA = {
+  set(p = {}){
+    if ('mode' in p){
+      const m = MODE_BY_NAME[p.mode];
+      if (m === undefined){ console.warn('EVA.set: unknown mode', p.mode); return; }
+      mode = m;
+    }
+    if ('clock' in p) viewMode = p.clock === 12 ? VIEW_CLOCK_12 : p.clock ? VIEW_CLOCK_24 : VIEW_COUNTDOWN;
+    if ('roe' in p) roe = !!p.roe;
+    if ('eva05' in p) eva05 = !!p.eva05;
+    if (eva05) roe = true;
+    if ('beast' in p) beast = !!p.beast;
+    if ('danger' in p) debugForce.danger = p.danger === null ? null : !!p.danger;
+    if ('blue' in p) debugForce.blue  = p.blue === null ? null : !!p.blue;
+    if (debugForce.danger !== null) isDanger = debugForce.danger;
+    applyMode();
+  },
+  state(){
+    return { mode:MODE_NAME[mode], viewMode, roe, eva05, beast, danger:isDanger, blue:blueActive() };
+  },
+  reset(){
+    debugForce.danger = debugForce.blue = null;
+    viewMode = VIEW_COUNTDOWN;
+    roe = eva05 = beast = false; isDanger = false;
+    blueOpt.reserve = true; blueOpt.zero = false;
+    applyMode(MODE_OFF);
+  }
+};
 
 render();
 fitPanel();

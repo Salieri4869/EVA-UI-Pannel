@@ -90,7 +90,7 @@ JS 只维护几个源头状态，`render()` → `syncBody()` 把它们算成 `<b
 mode      // MODE_OFF / MODE_EXTERNAL / MODE_RESERVE / MODE_INTERNAL / MODE_ZERO
 viewMode  // VIEW_COUNTDOWN / VIEW_CLOCK_24 / VIEW_CLOCK_12
 roe       // 配色：true = ROE，false = EOE
-eva       // ROE EVA-05：roe + eva 同时为 true；无獣化 / 予備 / 蓝滤镜
+eva05     // ROE EVA-05：roe + eva05 同时为 true；无獣化 / 予備 / 蓝滤镜
 beast     // 獣化（只在 ROE + 通电、且非 EVA-05 下成立）
 barOverride            // 功能条手动档位，null = 跟随状态
 blueOpt{reserve,zero}  // 蓝滤镜在各场景的开关（F 键切）
@@ -101,7 +101,7 @@ blueOpt{reserve,zero}  // 蓝滤镜在各场景的开关（F 键切）
 | `pw` | 主电源接通，充能动画 + 全 UI 淡入 | 点主電源 |
 | `clk` | 时钟视图（隐藏倒计时，显示 HH:MM:SS） | 点标题左侧方块 |
 | `roe` | ROE 配色 | 点左下角斜槽 |
-| `eva` | ROE EVA-05（与 `roe` 同在） | 在 ROE 下再点一次斜槽 |
+| `eva05` | ROE EVA-05（与 `roe` 同在） | 在 ROE 下再点一次斜槽 |
 | `reserve` | 予備供电 | 外部再点一次 |
 | `danger` | 最后 7 秒：切红闪烁 | 倒计时 ≤ 7000ms |
 | `edanger` | EVA-05 告急：只弹出 DANGER 格 | EVA-05 + 倒计时 ≤ 7000ms |
@@ -111,26 +111,28 @@ blueOpt{reserve,zero}  // 蓝滤镜在各场景的开关（F 键切）
 
 另有一个 `body.dataset.mode = 'internal' | 'external'`，给内部/外部两套文案用。
 
-想直接切到某个状态，在控制台粘一行即可：
+想直接切到某个状态，在控制台调 `EVA.set({...})` 即可；`EVA.state()` 看当前状态，`EVA.reset()` 回初始断电态。
 
 | 目标 | 代码 |
 |---|---|
-| 开机（外部待机） | `document.body.classList.add('pw')` |
-| 断电 | `document.body.classList.remove('pw')` |
-| 时钟视图 | `document.body.classList.add('clk')` |
-| 回倒计时 | `document.body.classList.remove('clk')` |
-| 告急红 | `document.body.classList.add('danger')` |
-| 归零 | `document.body.classList.add('pw','zero')` |
-| 予備 | `document.body.classList.add('pw','reserve')` |
-| ROE 配色 | `document.body.classList.add('roe')` |
-| ROE EVA-05 | `document.body.classList.add('roe','eva')` |
-| EVA-05 告急 | `document.body.classList.add('roe','eva','edanger')` |
-| 回 EOE | `document.body.classList.remove('roe','eva','beast','blue')` |
-| 蓝滤镜 | `document.body.classList.add('roe','blue')` |
-| 獣化 | `document.body.classList.add('roe','beast')` |
-| 退出獣化 | `document.body.classList.remove('beast')` |
+| 开机（外部待机） | `EVA.set({mode:'external'})` |
+| 断电 | `EVA.set({mode:'off'})` |
+| 内部 / 外部 | `EVA.set({mode:'internal'})` / `EVA.set({mode:'external'})` |
+| 时钟视图 | `EVA.set({clock:true})`（12H 用 `EVA.set({clock:12})`） |
+| 回倒计时 | `EVA.set({clock:false})` |
+| 归零 | `EVA.set({mode:'zero'})` |
+| 予備 | `EVA.set({mode:'reserve'})` |
+| 告急红 | `EVA.set({danger:true})` |
+| ROE 配色 | `EVA.set({roe:true})` |
+| ROE EVA-05 | `EVA.set({roe:true, eva05:true})` |
+| EVA-05 告急 | `EVA.set({roe:true, eva05:true, danger:true})` |
+| 回 EOE | `EVA.reset()` |
+| 蓝滤镜 | `EVA.set({roe:true, blue:true})` |
+| 獣化（需通电的 ROE） | `EVA.set({mode:'external', roe:true, beast:true})` |
+| 退出獣化 | `EVA.set({beast:false})` |
+| 交还告急 / 蓝滤镜给状态机 | `EVA.set({danger:null, blue:null})` |
 
-只改外观，不驱动计时。
+`danger` / `blue` 传 `true` / `false` 会锁定，直到传 `null`；其余键未传时保持原值。正常点斜槽 / 按钮时照旧走完整交互。
 
 ## 🔤 字体
 
@@ -178,7 +180,7 @@ ROE 的配色不走这三个，而是 `body.roe{…}` 里的槽位（roe.css 第
 | `--glineBg` | 分界彩条 |
 | `--titleC / --titleEnC` | 标题两档字色（另有 `--titleSh / --titleEnSh` 字光） |
 
-EVA-05 另有一套槽位，在 `body.roe.eva{…}`（eva05.css 第 21 章）；红/蓝滤镜分别在 red.css 第 19 章、blue.css 第 20 章。
+EVA-05 另有一套槽位，在 `body.roe.eva05{…}`（eva05.css 第 21 章）；红/蓝滤镜分别在 red.css 第 19 章、blue.css 第 20 章。
 
 ### 行为常量（JS 顶部）
 
@@ -199,7 +201,7 @@ EVA-05 另有一套槽位，在 `body.roe.eva{…}`（eva05.css 第 21 章）；
 19     红滤镜（獣化 / 告急共用一套红） red.css
 19a    獣化动效与花屏                red.css
 20     蓝滤镜（body.roe.blue）       blue.css
-21     ROE EVA-05（body.roe.eva）    eva05.css
+21     ROE EVA-05（body.roe.eva05）  eva05.css
 ```
 
 > 滤镜优先级不靠源码顺序：红滤镜每条规则都带 `:where(:not(.blue))`，蓝滤镜在场即整节失效。新增红滤镜规则照这个格式写。

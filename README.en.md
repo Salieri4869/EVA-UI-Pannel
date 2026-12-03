@@ -90,7 +90,7 @@ The JS keeps a few source states; `render()` → `syncBody()` turns them into cl
 mode      // MODE_OFF / MODE_EXTERNAL / MODE_RESERVE / MODE_INTERNAL / MODE_ZERO
 viewMode  // VIEW_COUNTDOWN / VIEW_CLOCK_24 / VIEW_CLOCK_12
 roe       // palette: true = ROE, false = EOE
-eva       // ROE EVA-05: roe + eva both true; no Beast / Reserve / blue filter
+eva05     // ROE EVA-05: roe + eva05 both true; no Beast / Reserve / blue filter
 beast     // The Beast (only valid in ROE, powered, and not EVA-05)
 barOverride            // manual gear index, null = follow state
 blueOpt{reserve,zero}  // blue-skin switches per scenario (F key)
@@ -101,7 +101,7 @@ blueOpt{reserve,zero}  // blue-skin switches per scenario (F key)
 | `pw` | Main power on: charge animation + UI fades in | power box click |
 | `clk` | Clock view (hides countdown, shows HH:MM:SS) | title-block click |
 | `roe` | ROE palette | bottom-left notch click |
-| `eva` | ROE EVA-05 (together with `roe`) | second notch click while in ROE |
+| `eva05` | ROE EVA-05 (together with `roe`) | second notch click while in ROE |
 | `reserve` | Reserve supply | second click on External |
 | `danger` | Final 7 s: red blink | countdown ≤ 7000 ms |
 | `edanger` | EVA-05 danger: only pops the DANGER cell | EVA-05 + countdown ≤ 7000 ms |
@@ -111,26 +111,28 @@ blueOpt{reserve,zero}  // blue-skin switches per scenario (F key)
 
 There is also `body.dataset.mode = 'internal' | 'external'` for the two label sets.
 
-To jump straight to a state, paste one line into the console:
+To jump straight to a state, call `EVA.set({...})` in the console; `EVA.state()` reports the current state and `EVA.reset()` returns to the initial power-off state.
 
 | Target | Code |
 |---|---|
-| Power on (External standby) | `document.body.classList.add('pw')` |
-| Power off | `document.body.classList.remove('pw')` |
-| Clock view | `document.body.classList.add('clk')` |
-| Back to countdown | `document.body.classList.remove('clk')` |
-| Danger red | `document.body.classList.add('danger')` |
-| Zero | `document.body.classList.add('pw','zero')` |
-| Reserve | `document.body.classList.add('pw','reserve')` |
-| ROE palette | `document.body.classList.add('roe')` |
-| ROE EVA-05 | `document.body.classList.add('roe','eva')` |
-| EVA-05 danger | `document.body.classList.add('roe','eva','edanger')` |
-| Back to EOE | `document.body.classList.remove('roe','eva','beast','blue')` |
-| Blue filter | `document.body.classList.add('roe','blue')` |
-| The Beast | `document.body.classList.add('roe','beast')` |
-| Leave The Beast | `document.body.classList.remove('beast')` |
+| Power on (External standby) | `EVA.set({mode:'external'})` |
+| Power off | `EVA.set({mode:'off'})` |
+| Internal / External | `EVA.set({mode:'internal'})` / `EVA.set({mode:'external'})` |
+| Clock view | `EVA.set({clock:true})` (12H: `EVA.set({clock:12})`) |
+| Back to countdown | `EVA.set({clock:false})` |
+| Zero | `EVA.set({mode:'zero'})` |
+| Reserve | `EVA.set({mode:'reserve'})` |
+| Danger red | `EVA.set({danger:true})` |
+| ROE palette | `EVA.set({roe:true})` |
+| ROE EVA-05 | `EVA.set({roe:true, eva05:true})` |
+| EVA-05 danger | `EVA.set({roe:true, eva05:true, danger:true})` |
+| Back to EOE | `EVA.reset()` |
+| Blue filter | `EVA.set({roe:true, blue:true})` |
+| The Beast (needs powered ROE) | `EVA.set({mode:'external', roe:true, beast:true})` |
+| Leave The Beast | `EVA.set({beast:false})` |
+| Hand danger / blue back to the state machine | `EVA.set({danger:null, blue:null})` |
 
-These switch the look only; they do not drive the timer.
+`danger` / `blue` stay locked when set to `true` / `false` until you pass `null`; the other keys keep their current values when omitted. Normal clicks on the slanted tab / buttons still run the full interaction.
 
 ## 🔤 Font
 
@@ -178,7 +180,7 @@ ROE does not use those three; its palette is a set of slots in `body.roe{…}` (
 | `--glineBg` | divider bars |
 | `--titleC / --titleEnC` | the two title colors (plus `--titleSh / --titleEnSh` glow) |
 
-EVA-05 has its own slot set in `body.roe.eva{…}` (eva05.css chapter 21); the red / blue filters live in red.css chapter 19 and blue.css chapter 20 respectively.
+EVA-05 has its own slot set in `body.roe.eva05{…}` (eva05.css chapter 21); the red / blue filters live in red.css chapter 19 and blue.css chapter 20 respectively.
 
 ### Behavior constants (top of the JS)
 
@@ -199,7 +201,7 @@ EVA-05 has its own slot set in `body.roe.eva{…}` (eva05.css chapter 21); the r
 19     red skin (Beast / Danger)         red.css
 19a    Beast motion and glitch           red.css
 20     blue filter (body.roe.blue)       blue.css
-21     ROE EVA-05 (body.roe.eva)         eva05.css
+21     ROE EVA-05 (body.roe.eva05)        eva05.css
 ```
 
 > Filter precedence is not source order: every red rule carries `:where(:not(.blue))`, so the whole chapter stops matching while the blue filter is on. Follow that pattern for new red rules.
