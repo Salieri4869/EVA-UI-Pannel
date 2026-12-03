@@ -13,14 +13,14 @@ An Evangelion-inspired armored HUD countdown / clock. Pure HTML + CSS + inline S
 
 ## ✨ Features
 
-- **Two themes — EOE / ROE** — EOE follows the TV series, ROE follows the Rebuild films. Toggle from the diagonal notch at the bottom-left
-- **Auto red / blue filters** — the final 7 seconds and "The Beast" share one red filter; Reserve and zero-state can switch to the blue filter (`F`). Precedence lives in the selectors (base < red < blue), never in source order
-- **Charging armor background** — pitch black when off; sweeps in from bottom-left to top-right on power-on via `mask-image` translation
+- **Three themes — EOE / ROE / ROE EVA-05** — EOE follows the TV series, ROE the Rebuild films, and EVA-05 is the locally limited provisional unit piloted by Mari in [2.0]. Cycle them from the diagonal notch at the bottom-left
+- **Auto red / blue filters** — the final 7 seconds and "The Beast" share one red filter; in Reserve and after the Internal countdown reaches zero you can turn on the blue filter (**F key**). With no further reference material, EVA-05 currently has no extra effects
+- **Charging armor background** — pitch black when off; sweeps in from bottom-left to top-right on power-on
 - **Five power states** — OFF / External / Reserve / Internal / Zero
 - **Three views** — countdown `5:00.00` (centisecond precision), 24H clock, 12H clock
 - **Self-check + scramble boot** — powering up in External lights STOP → SLOW → NORMAL in sequence; entering Internal scrambles the digits, freezes on `5:00.00`, then starts counting
 - **Danger / zero states** — turns blood-red and blinks for the final 7 seconds; on zero the STOP bar locks and the title and DANGER box blink on independent rhythms
-- **The Beast (獣化)** — in ROE while powered, click「裏コード」to tear the titles, hollow the digits and throw 8px color blocks; `Esc` exits
+- **The Beast (獣化)** — in ROE while powered, click「裏コード」to enter the beast mode Mari triggers in [2.0]
 - **Full keyboard accessible** — Tab to focus, Enter / Space to activate, `F` for the blue filter, `Esc` to leave The Beast
 
 ## 📁 Structure
@@ -32,9 +32,16 @@ An Evangelion-inspired armored HUD countdown / clock. Pure HTML + CSS + inline S
 │   ├── EOE.jpg
 │   └── ROE.jpg
 └── src/
-    ├── 活動限界まで.html            # single self-contained entry point
+    ├── 活動限界まで.html
+    ├── css/
+    │   ├── base.css
+    │   ├── roe.css
+    │   ├── red.css
+    │   ├── blue.css
+    │   └── eva05.css
     └── font/
-        └── EVA-Matisse_Classic.ttf  # title font (place it yourself)
+        ├── EVA-Matisse_Classic.ttf  # Japanese font (place it yourself)
+        └── HelveticaNeue-Bold.otf   # English font (place it yourself)
 ```
 
 ## 🚀 Quick Start
@@ -42,7 +49,7 @@ An Evangelion-inspired armored HUD countdown / clock. Pure HTML + CSS + inline S
 ```bash
 git clone https://gitee.com/AmadeusC204/eva-ui-pannel.git
 cd eva-ui-pannel/src
-ls font/EVA-Matisse_Classic.ttf   # make sure the font is in place
+ls font/                          # make sure both fonts are in place
 open 活動限界まで.html            # double-click to run
 ```
 
@@ -59,17 +66,19 @@ python3 -m http.server 8080
 |---|---|
 | Click `主電源供給システム` | Toggle main power. Powering up resets to External + countdown and runs the self-check |
 | Click `内部` | Enter Internal: scramble → freeze `5:00.00` → count down. Clicking again at zero restarts |
-| Click `外部` | From Internal, drop back to External standby; from External, switch to `予備 / AUXILIARY` (white hatching, all function bars dark, blue filter on by default) |
+| Click `外部` | From Internal, drop back to External standby; from External, switch to `予備 / AUXILIARY` (white hatching, all function bars dark, blue filter on by default). No Reserve in EVA-05 |
 | Click the small block left of the title | Cycle: countdown → 24H → 12H (leaving Reserve when switching to clock) |
-| Click the bottom-left notch | EOE ⇄ ROE palette |
+| Click the bottom-left notch | EOE → ROE → ROE EVA-05 → EOE |
 | Click `STOP / SLOW / NORMAL / RACING` | Manually override the gear indicator (External defaults to NORMAL, Internal to RACING, zero locks STOP) |
-| Click `裏コード / 登録する` | Toggle The Beast (ROE + powered only) |
+| Click `裏コード / 登録する` | Toggle The Beast (ROE + powered only); no effect in EVA-05 |
 | `Ctrl` / `⌘` / `Shift` + click the same box | Open the reference video (bilibili) |
 | `F` | Blue filter on/off — only in Reserve and Internal-zero |
 | `Esc` | Leave The Beast |
 | Tab / Enter / Space | Full keyboard control |
 
 > While powered off, the digits, mode boxes, buttons and DANGER box all hide — only the black armor silhouette stays. The ROE bottom-left notch still glows; that is intended.
+
+> EVA-05 is a structural variant of ROE: all-English titles, yellow dots on black, and a yellow→orange segment gradient; no Reserve, no Beast, no blue filter, and Danger only pops the DANGER cell.
 
 ## 🧠 State Machine
 
@@ -79,7 +88,8 @@ The JS keeps a few source states; `render()` → `syncBody()` turns them into cl
 mode      // MODE_OFF / MODE_EXTERNAL / MODE_RESERVE / MODE_INTERNAL / MODE_ZERO
 viewMode  // VIEW_COUNTDOWN / VIEW_CLOCK_24 / VIEW_CLOCK_12
 roe       // palette: true = ROE, false = EOE
-beast     // The Beast (only valid in ROE while powered)
+eva       // ROE EVA-05: roe + eva both true; no Beast / Reserve / blue filter
+beast     // The Beast (only valid in ROE, powered, and not EVA-05)
 barOverride            // manual gear index, null = follow state
 blueOpt{reserve,zero}  // blue-skin switches per scenario (F key)
 ```
@@ -89,8 +99,10 @@ blueOpt{reserve,zero}  // blue-skin switches per scenario (F key)
 | `pw` | Main power on: charge animation + UI fades in | power box click |
 | `clk` | Clock view (hides countdown, shows HH:MM:SS) | title-block click |
 | `roe` | ROE palette | bottom-left notch click |
+| `eva` | ROE EVA-05 (together with `roe`) | second notch click while in ROE |
 | `reserve` | Reserve supply | second click on External |
 | `danger` | Final 7 s: red blink | countdown ≤ 7000 ms |
+| `edanger` | EVA-05 danger: only pops the DANGER cell | EVA-05 + countdown ≤ 7000 ms |
 | `zero` | Limit reached | countdown = 0 |
 | `blue` | Blue filter active | Reserve by default / `F` at zero |
 | `beast` | The Beast | 「裏コード」click |
@@ -109,7 +121,9 @@ To jump straight to a state, paste one line into the console:
 | Zero | `document.body.classList.add('pw','zero')` |
 | Reserve | `document.body.classList.add('pw','reserve')` |
 | ROE palette | `document.body.classList.add('roe')` |
-| Back to EOE | `document.body.classList.remove('roe','beast','blue')` |
+| ROE EVA-05 | `document.body.classList.add('roe','eva')` |
+| EVA-05 danger | `document.body.classList.add('roe','eva','edanger')` |
+| Back to EOE | `document.body.classList.remove('roe','eva','beast','blue')` |
 | Blue filter | `document.body.classList.add('roe','blue')` |
 | The Beast | `document.body.classList.add('roe','beast')` |
 | Leave The Beast | `document.body.classList.remove('beast')` |
@@ -118,10 +132,11 @@ These switch the look only; they do not drive the timer.
 
 ## 🔤 Font
 
-The title uses **EVA Matisse Classic** (self-hosted via `@font-face`). It is a closed commercial font, so **it is NOT included in this repo**:
+The Japanese title uses **EVA Matisse Classic** and English labels use **Helvetica Neue Bold** (`font-weight:700`); both are self-hosted via `@font-face`. They are closed commercial fonts, so **neither file is included in this repo**:
 
-- Drop `EVA-Matisse_Classic.ttf` into `src/font/` yourself
-- Missing? The browser falls back to `serif` — layout stays intact, but you lose the EVA glyph flavor
+- Drop `EVA-Matisse_Classic.ttf` and `HelveticaNeue-Bold.otf` into `src/font/` yourself
+- Missing? They fall back to `serif` / `Arial` respectively — layout stays intact, but you lose the intended glyph flavor
+- EVA-05 titles are English, so they use Helvetica Neue Bold
 
 ## 🎨 Customization
 
@@ -131,6 +146,8 @@ The title uses **EVA Matisse Classic** (self-hosted via `@font-face`). It is a c
 :root{
   --stageW:1300px; --stageH:600px;  /* visible stage */
   --bleed:200px;                    /* 200px extra on the left of the stage: hatches and the notch live there */
+  --btnR:3px;                       /* button corner radius */
+  --enFont:"Helvetica Neue",Arial,sans-serif;  /* English label font */
 }
 ```
 
@@ -146,16 +163,19 @@ body{
 }
 ```
 
-ROE does not use those three; its palette is a set of slots in chapter 17, `body.roe{…}`:
+ROE does not use those three; its palette is a set of slots in `body.roe{…}` (roe.css chapter 17):
 
 | Slot | Controls |
 |---|---|
 | `--plateTop / --plateMid / --plateBot` | panel glass, three stops of the `#gPanel` gradient |
-| `--plateD0 … --plateD3` | armor brightness, four levels (D0 darkest): walls, shadows, seam patches |
-| `--plateRim` | inner stroke / seam line |
+| `--plateD0 / --plateD1` | armor brightness, two levels (`.floorPlate` / `.pshadow`) |
+| `--plateCast` | glass shadow (`.castShadow / .castShadowLeg`, same value across all three skins) |
+| `--plateRim` | `.prim` inner stroke |
 | `--boxBg / --btnOnBg / --powerOnBg / --btnOffBg` | mode boxes and power key fills |
 | `--glineBg` | divider bars |
-| `--titleC / --titleEnC` | the two title colors |
+| `--titleC / --titleEnC` | the two title colors (plus `--titleSh / --titleEnSh` glow) |
+
+EVA-05 has its own slot set in `body.roe.eva{…}` (eva05.css chapter 21); the red / blue filters live in red.css chapter 19 and blue.css chapter 20 respectively.
 
 ### Behavior constants (top of the JS)
 
@@ -170,12 +190,13 @@ ROE does not use those three; its palette is a set of slots in chapter 17, `body
 ### Style chapters
 
 ```
-01–16  shared base for EOE / ROE
-17     ROE palette layer (body.roe)
-18     ROE 3D geometry and buttons
-19     red skin (shared by beast / danger)
-19a    Beast motion and glitch
-20     blue filter (body.roe.blue)
+01–16  shared base for EOE / ROE         base.css
+17     ROE palette layer (body.roe)      roe.css
+18     ROE 3D geometry and buttons       roe.css
+19     red skin (Beast / Danger)         red.css
+19a    Beast motion and glitch           red.css
+20     blue filter (body.roe.blue)       blue.css
+21     ROE EVA-05 (body.roe.eva)         eva05.css
 ```
 
 > Filter precedence is not source order: every red rule carries `:where(:not(.blue))`, so the whole chapter stops matching while the blue filter is on. Follow that pattern for new red rules.
@@ -184,7 +205,7 @@ ROE does not use those three; its palette is a set of slots in chapter 17, `body
 
 Interface code: MIT © 2026.
 
-`EVA-Matisse_Classic.ttf` is the property of its original author / publisher. Do not redistribute it with this repo; make sure you have a valid license before using it.
+`EVA-Matisse_Classic.ttf` and `HelveticaNeue-Bold.otf` are the property of their respective authors / publishers. Do not redistribute them with this repo; make sure you have a valid license before using them.
 
 ---
 
