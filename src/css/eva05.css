@@ -9,7 +9,7 @@ body.roe.eva05{
   --evaFont:var(--enFont);
   /* 刻度 / 分隔 */
   --cyan:#e6e88a;
-  --tkC:#e6e88a;
+  --tkC:var(--cyan);
   --tkG:drop-shadow(0 0 3px rgba(230,232,120,.8));
   --cyFill:#eef08e;
   --yeFill:#ffd44a;
@@ -37,8 +37,6 @@ body.roe.eva05{
   --btnOffBg:linear-gradient(135deg,rgba(255,90,50,.22),rgba(220,50,30,.18));
   /* 装甲板：暗暖色；D0 = 底部条（半透明，和别的板一样透出圆点） */
   --plateTop:#2a0a06; --plateMid:#2c1c06; --plateBot:#3c3a0a;
-  --plateD0:#000;
-  --plateD1:#4a2208;
   --plateCast:#0a0300;
   --plateRim:rgba(0,0,0,0);   /* 描边改由 .blk 负责（见下） */
 
@@ -48,11 +46,10 @@ body.roe.eva05{
   --hintTab:0 8px 24px rgba(0,0,0,.6),0 0 16px rgba(255,160,30,.25);
 }
 
-/* DANGER / 裏コード 那行的四根短刻度：取告急态的同一档红（EVA05 挂 edanger，不命中 19 章的 .danger 规则） */
-body.roe.eva05 .ye>.yhot{fill:#ff8a96;filter:drop-shadow(0 0 3px rgba(255,120,130,.85))}
+/* .yhot 的同一档红已并入 19 章（告急 / 獣化 / EVA05 共用） */
 
 /* ── 背景：黑底 + 渐变色圆点（16px 黑色瓦片挖两个洞，交错排布），走同一套充能遮罩 ── */
-body{
+body.roe.eva05{
   --rbEva:linear-gradient(180deg,#0b0a02 0 48px,transparent 48px) var(--rbStrip),
           url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><path fill='%23050400' fill-rule='evenodd' d='M0 0H16V16H0Z M1.2 4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0Z M9.2 12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0Z'/></svg>") 0 0/16px 16px repeat,
           radial-gradient(ellipse 45% 70% at 0 0,rgba(14,14,0,.9),transparent) var(--rbMain),
@@ -102,11 +99,12 @@ body.roe.eva05 .segwrap.idle .seg{opacity:0!important}   /* 待机：不留幽�
 /* ── 右列：同一套 ROE 玻璃立体按钮，字改英文空心字 ── */
 body.roe.eva05 .box{
   -webkit-backdrop-filter:none;backdrop-filter:none;   /* 内部 / 外部：不糊底，圆点淡淡露出，比中间装甲弱一档（多叠了一层厚度） */
-  --tf:rgba(255,232,150,.3);--ts:#fff6c4;--zf:var(--tf);--zs:var(--ts);
+  --txC:rgba(255,232,150,.3);--txSh:0 0 6px rgba(255,225,110,.55);
+  --ts:#fff6c4;--zf:var(--txC);--zs:var(--ts);
 }
 body.roe.eva05 .box :is(.jp,.en){
-  font-family:var(--evaFont);font-weight:700;color:var(--tf);white-space:nowrap;
-  -webkit-text-stroke:1px var(--ts);text-shadow:0 0 6px rgba(255,225,110,.55);
+  font-family:var(--evaFont);font-weight:700;color:var(--txC);white-space:nowrap;
+  -webkit-text-stroke:1px var(--ts);text-shadow:var(--txSh);
 }
 /* 按钮内字体配置 */
 body.roe.eva05 .mode .jp{font-size:52px;line-height:52px;top:2px;transform:scaleX(.48);transform-origin:0 50%;-webkit-text-stroke-width:1.6px}
@@ -118,11 +116,11 @@ body.roe.eva05 .powerbox .en{font-size:20px;line-height:19px;bottom:1px;transfor
 /* 选中档 / 通电主電源：亮奶黄 + 弹起；未选中：偏红的暗面板 */
 body.roe.eva05 .mode.active,
 body.roe.eva05 .powerbox:not(.off){
-  --tf:rgba(255,226,120,.45);--ts:#fff3b0;
+  --txC:rgba(255,226,120,.45);--ts:#fff3b0;
   border-color:#ffec9a;
 }
 body.roe.eva05 .mode.inactive:not(.dead){
-  --tf:rgba(255,120,80,.22);--ts:rgba(255,160,120,.85);
+  --txC:rgba(255,120,80,.22);--ts:rgba(255,160,120,.85);
   --zf:rgba(255,120,80,.08);--zs:rgba(255,170,130,.38);   /* 未激活的斑马更淡 */
   border-color:rgba(255,140,100,.55);
 }

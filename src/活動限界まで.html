@@ -71,7 +71,7 @@
   <svg class="plate" viewBox="0 0 1500 600" aria-hidden="true">
     <defs>
       <path id="platePath" d="M488,122 A4,4 0 0 1 492,118 L742,118 L759.4,146.7 L1405,146.7 L1405,420 L515,420 L437,530.5 L352,502.5 L515,222 L515,170 L490.96,163.8 A4,4 0 0 1 488,159.93 Z M348,509.5 L433,537.5 L388.9,600 L295.4,600 Z"/>
-      <!-- 斜腿右侧一带的剪影：mShadow / mWall / mCast / mCastLeg 共用，只在这里改形状 -->
+      <!-- 斜腿右侧一带的剪影：mWall / mCast / mCastLeg 共用，只在这里改形状 -->
       <polygon id="legCut" points="470,405 560,405 560,600 380,600 380,540 352,509 358,498"/>
       <linearGradient id="gPanel" gradientUnits="userSpaceOnUse" x1="1405" y1="146" x2="352" y2="520">
         <!-- class 供 --plateTop/Mid/Bot 槽位点名（17 章）；这块板只在 body.roe 下显形，属性值 = ROE 默认色 -->
@@ -85,17 +85,6 @@
       <linearGradient id="gSegR" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#ff1e3a"/>
       </linearGradient>
-      <linearGradient id="gFeather" gradientUnits="userSpaceOnUse" x1="508" y1="0" x2="534" y2="0">
-        <stop offset="0" stop-color="#000" stop-opacity="0"/>
-        <stop offset="1" stop-color="#000" stop-opacity="1"/>
-      </linearGradient>
-      <mask id="mShadow" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1700" height="800">
-        <rect x="-100" y="-100" width="1700" height="800" fill="#fff"/>
-        <use href="#platePath" fill="#000"/>
-        <rect x="508" y="419" width="897" height="52" fill="url(#gFeather)"/>
-        <use href="#legCut" fill="#000"/>   <!-- 斜腿右侧一带：旧的浅蓝落影不要，改由 mCast 的暗影 -->
-      </mask>
-      <filter id="fBlur"><feGaussianBlur stdDeviation="8"/></filter>
       <!-- 侧壁的遮罩：白色区域内才画侧壁影子。底板往下重叠 1 单位，遮罩在大板 y=420 的拼缝处不会漏出细线 -->
       <mask id="mWall" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1700" height="800">
         <rect x="-100" y="-100" width="1700" height="800" fill="#fff"/>
@@ -133,9 +122,6 @@
               fill="none" stroke="#000" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
       </mask>
     </defs>
-    <g mask="url(#mShadow)">
-      <use class="pshadow" href="#platePath" transform="translate(10 2)" fill="#1a1c70" opacity=".38" filter="url(#fBlur)"/>
-    </g>
     <!-- 侧壁 = #panelBody 自身的 drop-shadow（与装甲板 .blk 同一套 CSS 手段：单一线廓，不会在两块板的拼缝处露线） -->
     <g mask="url(#mWall)">
       <use class="wallSrc" href="#panelBody" fill="#000"/>
@@ -331,6 +317,15 @@
 </div>
 
 <script>
+/* 两个 IIFE 共用的随机工具：只在这里定义一次 */
+const rndUtil = {
+  unit: n => Math.random() * n,
+  between: (a, b) => a + Math.random() * (b - a),
+  int: (a, b) => Math.round(a + Math.random() * (b - a)),
+  pick: a => a[(Math.random() * a.length) | 0],
+  clamp: (v, a, b) => Math.max(a, Math.min(b, v))
+};
+
 (function(){
 'use strict';
 
@@ -401,13 +396,15 @@ const SEG_MASK = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', '
   });
 
 /* ── 02 DOM ──────────────────────────────────────────────── */
-const modeExtEl = document.getElementById('modeExternal');
+const modeIntEl  = document.getElementById('modeInternal');
+const modeExtEl  = document.getElementById('modeExternal');
+const powerBoxEl = document.getElementById('powerBox');
 const ui = {
   panel:      document.getElementById('panel'),
   segWrap:    document.getElementById('segWrap'),
   clockDig:   document.getElementById('clockDig'),
-  powerBox:   document.getElementById('powerBox'),
-  modeInt:    document.getElementById('modeInternal'),
+  powerBox:   powerBoxEl,
+  modeInt:    modeIntEl,
   modeExt:    modeExtEl,
   dangerCell: document.getElementById('dangerCell'),
   clockHot:   document.getElementById('clockHot'),
@@ -419,10 +416,10 @@ const ui = {
   titleJP:    document.querySelector('.titlejp'),
   titleEN:    document.querySelector('.titleen'),
   titleAto:   document.querySelector('.titleato'),
-  intJP:      document.getElementById('modeInternal').querySelector('.jp'),
-  intEN:      document.getElementById('modeInternal').querySelector('.en'),
-  pwJP:       document.getElementById('powerBox').querySelector('.jp'),
-  pwEN:       document.getElementById('powerBox').querySelector('.en'),
+  intJP:      modeIntEl.querySelector('.jp'),
+  intEN:      modeIntEl.querySelector('.en'),
+  pwJP:       powerBoxEl.querySelector('.jp'),
+  pwEN:       powerBoxEl.querySelector('.en'),
   extJP:      modeExtEl.querySelector('.jp'),
   extEN:      modeExtEl.querySelector('.en'),
   bars:       [...document.querySelectorAll('.cell[data-bar]')]
@@ -790,7 +787,7 @@ function tick(now){
   if (remainingMs < 0) remainingMs = 0;
   drawCountdown(remainingMs);
   syncBootLook(remainingMs);
-  setDanger(remainingMs <= DANGER_AT_MS);
+  setDanger(realDanger());
   if (remainingMs === 0){ triggerZero(); return; }
   countdownRaf = requestAnimationFrame(tick);
 }
@@ -870,7 +867,7 @@ function resumeCountdown(){
   isRunning = true;
   isFrozen = false;
   setLive(true);
-  setDanger(remainingMs <= DANGER_AT_MS);
+  setDanger(realDanger());
   countdownRaf = requestAnimationFrame(tick);
 }
 
@@ -915,24 +912,27 @@ function stopClock(){
 }
 
 /* ── 08 渲染 ─────────────────────────────────────────────── */
+/* 时钟态（非倒计时）：syncBody / render / blueActive 共用同一判据 */
+function isClockMode(){ return viewMode !== VIEW_COUNTDOWN; }
+
 /* 蓝滤镜当前属于哪个场景：'reserve'（ROE 予備）/ 'zero'（ROE 内部归零）/ null */
 function blueScope(){
   if (!roe || beast || eva05) return null;
   if (mode === MODE_RESERVE) return 'reserve';
-  if (mode === MODE_ZERO && viewMode === VIEW_COUNTDOWN) return 'zero';
+  if (mode === MODE_ZERO && !isClockMode()) return 'zero';
   return null;
 }
 /* 蓝滤镜是否生效：控制台锁定优先；否则场景开关为开。予備遇告急让位给红滤镜（归零则蓝滤镜优先） */
 function blueActive(){
   if (debugForce.blue !== null) return debugForce.blue;
   const k = blueScope();
-  return !!k && blueOpt[k] && !(k === 'reserve' && isDanger && viewMode === VIEW_COUNTDOWN);
+  return !!k && blueOpt[k] && !(k === 'reserve' && isDanger && !isClockMode());
 }
 
 /* body 上的类：全部由当前状态算出，无缓存。render() 与 setDanger()（跨 7 秒线）都只调它 */
 function syncBody(){
   const cls = document.body.classList;
-  const isClock = viewMode !== VIEW_COUNTDOWN;
+  const isClock = isClockMode();
   const blue = blueActive();
   cls.toggle('roe', roe);
   cls.toggle('eva05', eva05);
@@ -946,6 +946,9 @@ function syncBody(){
   cls.toggle('edanger', isDanger && !isClock && eva05);   /* EVA05：只让 DANGER 格弹出，不整屏变红 */
   document.body.dataset.mode = isInternal() ? 'internal' : 'external';
 }
+
+/* 告急的真实值（不含控制台强制）：仅倒计时运行时由剩余时间决定 */
+function realDanger(){ return isRunning && remainingMs <= DANGER_AT_MS; }
 
 function setDanger(on){
   if (debugForce.danger !== null) return;
@@ -976,7 +979,7 @@ function crossFade(){
 }
 
 function render(){
-  const isClock = viewMode !== VIEW_COUNTDOWN;
+  const isClock = isClockMode();
   const powered = isPowered();
   const internal = isInternal();                 /* 内部 或 归零 */
   const isReserve = mode === MODE_RESERVE;
@@ -1026,6 +1029,7 @@ function render(){
 
   syncCountdown();
   if (beast) startBeast(); else stopBeast();
+  if (window.EVA_GLITCH) window.EVA_GLITCH(beast);
 }
 
 /* 模式变更的统一收尾：可选改 mode，清手动档位并重渲染 */
@@ -1104,7 +1108,7 @@ bindActivate(ui.themeHot, onThemeClick);
 ui.bars.forEach(({ cell }, index) => bindActivate(cell, () => onBarClick(index)));
 
 /* ── 10 獣化特效 ─────────────────────────────────────────── */
-const FX_FRAME_MS = 33;
+const FX_FRAME_MS = 66;   /* 绘制间隔：约 15fps，单层节流 */
 const FX_W = STAGE_W + BLEED, FX_H = STAGE_H;   /* 两张 fx 画布的坐标空间 = inner 画布 */
 ui.fxBg.width = ui.fxTop.width = FX_W;
 ui.fxBg.height = ui.fxTop.height = FX_H;
@@ -1113,7 +1117,7 @@ const fxBgCtx  = ui.fxBg.getContext('2d');
 const fxTopCtx = ui.fxTop.getContext('2d');
 const fxDigits = [...ui.segWrap.querySelectorAll('.digit')].map(d => [...d.querySelectorAll('.seg')]);
 const fxSegs   = fxDigits.flat();
-const fxRnd = n => Math.random() * n;
+const fxRnd = rndUtil.unit;
 
 /* 撕裂：标题 A / D 组 */
 const fxTearGroups = [
@@ -1172,16 +1176,13 @@ function fxDrawTop(){
   for (let i = 0; i < rects; i++) fxTopCtx.fillRect(590 + fxRnd(560), 190 + fxRnd(210), 30 + fxRnd(110), 16 + fxRnd(46));
 }
 
-let fxOn = false, fxRaf = 0, fxLast = 0, fxFrame = 0;
+let fxOn = false, fxRaf = 0, fxLast = 0;
 function fxStep(){
-  if (fxFrame % 2 === 0){
-    fxTear();
-    fxHollow();
-    for (let i = 0; i < fxBlocks.length; i++) if (Math.random() < 0.3) fxBlocks[i] = fxMakeBlock();
-    fxDrawBg();
-    fxDrawTop();
-  }
-  fxFrame++;
+  fxTear();
+  fxHollow();
+  for (let i = 0; i < fxBlocks.length; i++) if (Math.random() < 0.3) fxBlocks[i] = fxMakeBlock();
+  fxDrawBg();
+  fxDrawTop();
 }
 function fxLoop(now){
   fxRaf = requestAnimationFrame(fxLoop);
@@ -1191,7 +1192,7 @@ function fxLoop(now){
 }
 function startBeast(){
   if (fxOn) return;
-  fxOn = true; fxFrame = 0;
+  fxOn = true; fxLast = 0;
   reshuffleTitles();
   startFadeTick();
   fxBlocks = Array.from({ length: 120 }, fxMakeBlock);
@@ -1263,7 +1264,11 @@ window.EVA = {
     if ('eva05' in p) eva05 = !!p.eva05;
     if (eva05) roe = true;
     if ('beast' in p) beast = !!p.beast;
-    if ('danger' in p) debugForce.danger = p.danger === null ? null : !!p.danger;
+    if ('danger' in p){
+      const release = p.danger === null && debugForce.danger !== null;
+      debugForce.danger = p.danger === null ? null : !!p.danger;
+      if (release) setDanger(realDanger());   /* 解除锁定时立即交回状态机 */
+    }
     if ('blue' in p) debugForce.blue  = p.blue === null ? null : !!p.blue;
     if (debugForce.danger !== null) isDanger = debugForce.danger;
     applyMode();
@@ -1294,10 +1299,8 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 (function(){
   const boxes = ['modeInternal','powerBox','modeExternal'].map(id=>document.getElementById(id)).filter(Boolean);
   if(!boxes.length) return;
-  const rand=(a,b)=>a+Math.random()*(b-a);
-  const randInt=(a,b)=>Math.round(rand(a,b));
-  const pick=a=>a[(Math.random()*a.length)|0];
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const rand=rndUtil.between, randInt=rndUtil.int, pick=rndUtil.pick, clamp=rndUtil.clamp;
+  let glitchOn = false;
   const glitches = boxes.map(box=>{
     const gl=document.createElement('div'); gl.className='gl'; gl.setAttribute('aria-hidden','true');
     box.appendChild(gl);
@@ -1406,7 +1409,6 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
   }
 
   /* ═══ 亮度硬切═══ */
-  const LV_K = 1;            // 亮度跳变总强度
   const FRAME = 40;          // 一帧毫秒数
   const LV_PROFILE = {
     bright:{base:180,levels:[[0,.70],[36,.21],[-36,.07],[-72,.02]],
@@ -1419,7 +1421,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
   function lvProfile(s){ return s.isPower?LV_PROFILE.power:(weak(s)?LV_PROFILE.dim:LV_PROFILE.bright); }
   function wpick(levels){ let r=Math.random(); for(const [v,w] of levels){ if((r-=w)<0) return v; } return levels[0][0]; }
   function lvApply(s,d,base){
-    const el=s.lv; d*=LV_K;
+    const el=s.lv;
     if(!d){ el.style.background='transparent'; el.style.mixBlendMode='normal'; return; }
     if(d>0){ el.style.mixBlendMode='plus-lighter'; el.style.background='rgb('+Math.round(d)+','+Math.round(d*.12)+','+Math.round(d*.18)+')'; }
     else   { el.style.mixBlendMode='normal';       el.style.background='rgba(0,0,0,'+Math.min(.8,-d/base).toFixed(2)+')'; }
@@ -1429,20 +1431,20 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
     const d=wpick(pf.levels);
     lvApply(s,d,pf.base);
     s.lvTimer=setTimeout(()=>{
-      if(document.body.classList.contains('beast')){ if(!document.hidden) lvLoop(s); else s.lvTimer=setTimeout(()=>lvLoop(s),300); }
+      if(glitchOn){ if(!document.hidden) lvLoop(s); else s.lvTimer=setTimeout(()=>lvLoop(s),300); }
       else { s.lvTimer=0; lvApply(s,0,1); }
     }, pf.hold(d)*FRAME);
   }
 
-  function isBeast(){ return document.body.classList.contains('beast') && !document.hidden; }
+  function isBeast(){ return glitchOn && !document.hidden; }
   function loop(s){
     s.timer=setTimeout(()=>{
       if(isBeast() && getComputedStyle(s.gl).display!=='none') burst(s);
-      if(document.body.classList.contains('beast')) loop(s); else s.timer=0;
+      if(glitchOn) loop(s); else s.timer=0;
     }, weak(s)?rand(1200,3200):rand(380,1500));
   }
-  function sync(){
-    const on=document.body.classList.contains('beast');
+  function sync(on){
+    glitchOn = !!on;
     glitches.forEach(s=>{
       if(on && !s.timer){ loop(s); setTimeout(()=>{ if(isBeast()) burst(s); },rand(0,250)); }
       if(on && !s.lvTimer) lvLoop(s);
@@ -1450,8 +1452,9 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
       if(!on && s.lvTimer){ clearTimeout(s.lvTimer); s.lvTimer=0; lvApply(s,0,1); }
     });
   }
-  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
-  sync();
+  /* 启停由 render() 显式通知；启动时按 body 现状补一次 */
+  window.EVA_GLITCH = sync;
+  sync(document.body.classList.contains('beast'));
 })();
 </script>
 </body>

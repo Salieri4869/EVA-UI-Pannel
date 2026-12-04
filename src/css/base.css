@@ -1,12 +1,11 @@
   /* ══════════════════════════════════════════════════════════════
    EVA 活动限界倒计时面板 · 样式
    ──────────────────────────────────────────────────────────────
-   01–16  EOE / ROE 共用的底座
-   17     ROE 配色层（body.roe）
-   18     ROE 立体与按钮
-   19     红色 Red Skin（body.roe.beast / body.roe.danger 共用）
-   19a    獣化 The Beast · 动效与花屏（body.roe.beast）
-   20 蓝滤镜（body.roe.blue，见 blueScope()）
+   base.css   01–16   EOE / ROE 共用的底座
+   roe.css    17–18   ROE 配色层与立体按钮
+   red.css    19/19a  红色 Red Skin 与獣化动效
+   blue.css   20      蓝滤镜（body.roe.blue，见 blueScope()）
+   eva05.css  21      ROE EVA-05 配色
    ══════════════════════════════════════════════════════════════ */
 /* ── 01 字体 ─────────────────────────────────────────────── */
 @font-face{
@@ -49,7 +48,7 @@ body{
   --amber:#ffac1e;
   --red:#ff2415;
   --cyan:#3fd8ff;
-  --glow:0 0 9px rgba(255,150,20,.9),0 0 24px rgba(255,110,10,.55),0 0 56px rgba(255,90,0,.3);
+  --glow:0 0 5px rgba(255,150,20,.9),0 0 24px rgba(255,110,10,.55),0 0 56px rgba(255,90,0,.3);
   --segGlow:0 0 6px rgba(255,165,35,.6),0 0 14px rgba(255,110,10,.28);
   --segBloom:drop-shadow(0 0 4px rgba(255,170,40,.5)) drop-shadow(0 0 12px rgba(255,110,10,.28));
   /* 刻度 / 底纹配色槽位：各主题只换这些值，下面的规则只有一份 */
@@ -89,10 +88,11 @@ body{
   user-select:none;
 }
 
-/* 告急：整块面板转红（琥珀 → 红），刻度光晕同步换色 */
-body.danger{
+/* 告急（仅 EOE）：整块面板转红（琥珀 → 红），刻度光晕同步换色
+   ⛔ :where(:not(.roe)) 守住主题边界：ROE 告急由 19 章接管，删守卫会让两套红同时命中。 */
+body.danger:where(:not(.roe)){
   --amber:#ff2415;
-  --glow:0 0 11px rgba(255,40,20,.95),0 0 33px rgba(255,20,10,.7),0 0 78px rgba(255,10,0,.4);
+  --glow:0 0 5px rgba(255,40,20,.5),0 0 24px rgba(255,20,10,.55),0 0 56px rgba(255,10,0,.3);
   --segGlow:0 0 6px rgba(255,60,30,.65),0 0 14px rgba(255,20,10,.3);
   --segBloom:drop-shadow(0 0 4px rgba(255,60,30,.55)) drop-shadow(0 0 12px rgba(255,20,10,.3));
   --yeGlow:drop-shadow(0 0 3px rgba(255,40,20,.6));
@@ -138,7 +138,7 @@ body.pw .charge,body.pw .chargelayer{mask-position:calc(var(--innerW) * -1) var(
 .deco .dangerPlate{transition:opacity .45s ease}
 body.roe .deco .dangerPlate{opacity:0}   /* ROE：由 .plate 里的 #panelBody 接管，与大板同一形体 */
 body.roe:where(:not(.beast):not(.danger):not(.blue)) .deco polygon.floorPlate{fill:#000}
-body.danger .deco .blk{filter:drop-shadow(0 0 4px rgba(255,40,20,.6))}
+body.danger:where(:not(.roe)) .deco .blk{filter:drop-shadow(0 0 4px rgba(255,40,20,.6))}
 
 .deco .clk{cursor:pointer;outline:none;stroke:none;filter:none}
 .deco .clk:focus-visible{stroke:var(--cyan);stroke-width:2.5;filter:drop-shadow(0 0 5px rgba(63,216,255,.55))}
@@ -207,7 +207,7 @@ body.pw .ye>use:nth-child(n+11){transition-delay:80ms}
   transition:background .4s,box-shadow .4s,opacity .14s linear;
 }
 body:not(.pw) .gline{opacity:0}   /* 同 .leftbar：关机先淡出，再随充能层扫走 */
-body.danger .gline{background:linear-gradient(90deg,#ff2a14,#ff6a2a);box-shadow:0 0 6px rgba(255,40,20,.6)}
+body.danger:where(:not(.roe)) .gline{background:linear-gradient(90deg,#ff2a14,#ff6a2a);box-shadow:0 0 6px rgba(255,40,20,.6)}
 
 /* ── 10 标题 ─────────────────────────────────────────────── */
 .glow{color:var(--amber);text-shadow:var(--glow)}
@@ -376,7 +376,7 @@ body:not(.pw) .dangercell,body:not(.pw) .subbox{visibility:hidden}
 .dangercell .dstk>div:nth-child(2){font-size:15.8px;line-height:17px;letter-spacing:-.108em}
 .dangercell:not(.on){opacity:.22}
 .dangercell.on{animation:pulse .7s infinite}
-body.danger .dangercell.on{animation:dangerblink .45s steps(1) infinite}
+body.danger:where(:not(.roe)) .dangercell.on{animation:dangerblink .45s steps(1) infinite}
 @keyframes dangerblink{50%{opacity:.25}}
 
 /* 文案随主题切换：EOE = 登録する / SUBSCRIBE / Code.Villkiss · ROE = 裏コード / Mode / Change */
@@ -403,7 +403,7 @@ body.zero:not(.clk) .titlejp,
 body.zero:not(.clk) .titleen,
 body.zero:not(.clk) .titleato,
 body.zero:not(.clk) .dangercell,
-body.danger.zero:not(.clk) .dangercell.on{animation:zeroA .39s steps(1) infinite}
+body.danger:where(:not(.roe)).zero:not(.clk) .dangercell.on{animation:zeroA .39s steps(1) infinite}
 @keyframes zeroA{0%{opacity:1}20%{opacity:1}20.01%{opacity:.1}100%{opacity:.1}}
 
 body.zero:not(.clk) .mode.active .zebra,
@@ -419,7 +419,7 @@ body:not(.roe).zero:not(.clk) .mode{
 /* 归零：裏コード那块彻底让位。visibility 已经保证不可见，opacity 只是顺手归零 */
 body.zero:not(.clk) .subbox{opacity:0;visibility:hidden;}
 
-#modeExternal.resv .zebra{animation:resvBlink .25s steps(1) infinite}
+#modeExternal.resv .zebra{animation:resvBlink .15s steps(1) infinite}
 @keyframes resvBlink{0%,100%{opacity:1}50%{opacity:.12}}
 
 body.reserve .segwrap{animation:resvFade 1.5s ease-in-out infinite}
