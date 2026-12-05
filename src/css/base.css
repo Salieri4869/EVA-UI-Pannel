@@ -230,7 +230,6 @@ body.danger:where(:not(.roe)) .gline{background:linear-gradient(90deg,#ff2a14,#f
 .seg.on{opacity:1}
 .dot{position:absolute;width:13px;height:13px;background:var(--amber);box-shadow:var(--segGlow)}
 
-body.pw:not(.clk):not(.zero) .segwrap.idle .cd .seg:not(.on){opacity:.07}
 .segwrap.idle .dot{opacity:0}
 
 body:not(.pw) .segwrap{visibility:hidden}

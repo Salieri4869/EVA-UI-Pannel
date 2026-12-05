@@ -219,9 +219,6 @@ body.roe.beast:not(.zero) :is(.titlejp,.titleen,.titleato)>span.dim{
   100%{-webkit-text-fill-color:#ff3a4c;filter:drop-shadow(0 0 0 rgba(255,240,244,0));translate:0 0}
 }
 
-/* 幽灵段：只在外部待机(.idle) 留底光；内部 / 予備 / 时钟全黑（见 11 章 .seg 的 opacity:0 与 15 章 .zero 规则） */
-body.roe.beast.pw:not(.clk):not(.zero) .segwrap.idle .cd .seg:not(.on),
-body.roe.beast .segwrap.idle .seg:not(.on){opacity:.2}
 body.roe.beast .segwrap{animation:segJitter .18s steps(2) infinite}
 @keyframes segJitter{
   0%{transform:translate(0,0)}
