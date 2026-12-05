@@ -742,6 +742,7 @@ let endTime     = 0;
 let isDanger    = false;
 let isRunning   = false;
 let isFrozen    = false;
+let racingLive  = false;   /* RACING 红条：定格结束后才进入闪烁循环 */
 const debugForce = { danger:null, blue:null };   /* 控制台锁定项：null = 交回状态机，true/false = 强制开/关 */
 
 let countdownRaf = 0;
@@ -836,6 +837,8 @@ function startCountdown(){
       holdTimeout = setTimeout(() => {
         holdTimeout = 0;
         endTime = performance.now() + remainingMs;
+        racingLive = true;
+        syncBody();
         countdownRaf = requestAnimationFrame(tick);
       }, HOLD_MS);
       return;
@@ -849,10 +852,12 @@ function startCountdown(){
 function stopCountdown(){
   isRunning = false;
   isFrozen = false;
+  racingLive = false;
   clearBootDanger();
   if (countdownRaf){ cancelAnimationFrame(countdownRaf); countdownRaf = 0; }
   if (scrambleRaf){ cancelAnimationFrame(scrambleRaf); scrambleRaf = 0; }
   if (holdTimeout){ clearTimeout(holdTimeout); holdTimeout = 0; }
+  syncBody();
 }
 
 function freezeCountdown(){
@@ -866,6 +871,8 @@ function resumeCountdown(){
   endTime = performance.now() + remainingMs;
   isRunning = true;
   isFrozen = false;
+  racingLive = true;
+  syncBody();
   setLive(true);
   setDanger(realDanger());
   countdownRaf = requestAnimationFrame(tick);
@@ -939,6 +946,7 @@ function syncBody(){
   cls.toggle('beast', beast);
   cls.toggle('pw', isPowered());
   cls.toggle('clk', isClock);
+  cls.toggle('cdrun', racingLive);
   cls.toggle('zero', mode === MODE_ZERO);
   cls.toggle('reserve', mode === MODE_RESERVE);
   cls.toggle('blue', blue);
@@ -1423,7 +1431,12 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
   function lvApply(s,d,base){
     const el=s.lv;
     if(!d){ el.style.background='transparent'; el.style.mixBlendMode='normal'; return; }
-    if(d>0){ el.style.mixBlendMode='plus-lighter'; el.style.background='rgb('+Math.round(d)+','+Math.round(d*.12)+','+Math.round(d*.18)+')'; }
+    if(d>0){
+      el.style.mixBlendMode='plus-lighter';
+      el.style.background = s.box.classList.contains('mode')
+        ? 'rgb(7,6,3)'
+        : 'rgb('+Math.round(d)+','+Math.round(d*.12)+','+Math.round(d*.18)+')';
+    }
     else   { el.style.mixBlendMode='normal';       el.style.background='rgba(0,0,0,'+Math.min(.8,-d/base).toFixed(2)+')'; }
   }
   function lvLoop(s){

@@ -54,26 +54,15 @@ body.roe{
   --rimW:rgba(255,255,255,.26);
   /* 按钮外框：.box / 未抬起的 .mode·.powerbox·.dangercell·.subbox / ::before 共用 */
   --btnRim:rgba(166,190,244,.36);
-  /* 立体侧壁：单一光源（左上），4 层 = 受光侧面 + 暗侧 + 接触影 + 环境遮蔽；几何固定，只有颜色分档 */
+  /* 抬起厚度槽位：只保留前两层硬侧壁（2px 3px 受光面 + 3px 5px 暗侧），后两层接触影与环境遮蔽为零 */
   --wallUp:2px 3px 0 0 rgba(62,86,158,1),
-           3px 5px 0 -1px rgba(14,20,58,.95),
-           5px 10px 16px -3px rgba(0,0,16,.8),
-           8px 22px 30px -14px rgba(0,0,10,.55);
-  /* 红板：告急 / 开机瞬闪（受光侧面最亮，对应蓝档的第 1 层） */
+           3px 5px 0 -1px rgba(14,20,58,.95);
   --wallRedUp:2px 3px 0 0 rgba(88,10,26,.98),
-              3px 5px 0 -1px rgba(28,2,10,.95),
-              6px 12px 18px -4px rgba(14,0,6,.8),
-              9px 24px 32px -16px rgba(10,0,4,.5);
-  /* 獣化下的 DANGER / 裏コード */
+              3px 5px 0 -1px rgba(28,2,10,.95);
   --wallRed:2px 3px 0 0 rgba(96,10,26,.98),
-            3px 5px 0 -1px rgba(34,2,10,.95),
-            6px 12px 18px -4px rgba(14,0,6,.8),
-            9px 24px 32px -16px rgba(10,0,4,.5);
-  /* 獣化下的内部 / 外部 / 主電源：外壳是亮红玻璃，侧壁压得更暗一档 */
+            3px 5px 0 -1px rgba(34,2,10,.95);
   --wallRedSoft:2px 3px 0 0 rgba(64,6,18,.95),
-                3px 5px 0 -1px rgba(38,2,10,.92),
-                5px 10px 16px -3px rgba(24,0,8,.75),
-                8px 22px 30px -14px rgba(14,0,5,.55);
+                3px 5px 0 -1px rgba(38,2,10,.92);
   /* ── 刻度：只赋值，不重写规则 ── */
   --tickC:var(--tkC);
   --tkT1:var(--tkC);
@@ -205,7 +194,7 @@ body.roe .subbox{
 }
 
 /* 抬起：生效的档位 / 通电的主電源 / 激活的裏コード
-   —— 一道硬侧壁当厚度，其余柔化 */
+   —— 硬侧壁当厚度，接触影与环境遮蔽为零 */
 body.roe .mode.active,
 body.roe .powerbox:not(.off),
 body.roe .dangercell.raised,
@@ -342,6 +331,8 @@ body.roe .dangercell .dstk{position:relative;z-index:1;opacity:0;transition:opac
 body.roe .dangercell.boot .dstk,
 body.roe.danger .dangercell .dstk,
 body.roe.beast .dangercell .dstk{opacity:1}
+/* ⛔ dStkJit 只给獣化：普通 ROE 的开机瞬闪 / 告急 / 归零一律不抖 */
+body.roe.beast .dangercell .dstk{animation:dStkJit .88s steps(1,end) infinite}
 body.roe:not(.danger):not(.beast) .dangercell.on{animation:none}
 
 body.roe.beast .dangercell,
@@ -371,8 +362,8 @@ body.roe.beast .dangercell.on{
   --gOff:0 0 5px rgba(255,40,60,.3);
 }
 body.roe.beast .dangercell::before{
-  /* 獣化「单独」成立时：底板自己不动，明暗全交给元素本体的 dAlert（.88s 逐帧警报闪）。 */
-  animation:none;
+  /* 獣化底板：与 dAlert 同周期，最暗后一帧全透明消失，再最暗后一帧回来。 */
+  animation:dVanish .88s steps(1,end) infinite;
   background:var(--subBg);
   border-color:rgba(255,140,152,.72);
   box-shadow:var(--wall),0 0 16px rgba(255,30,50,.5);
@@ -384,7 +375,7 @@ body.roe.zero:not(.clk):not(.beast) .dangercell.on,
 body.roe.zero:not(.clk):not(.beast) .dangercell::before{animation:none}
 /* 獣化归零：底板照旧跟方波闪 */
 body.roe.zero:not(.clk).beast .dangercell::before{animation:zeroA .39s steps(1) infinite}
-/* 抬起的厚度：默认蓝壁；告急 / 獣化走 18 章的 --wallRedUp */
+/* 抬起状态：硬侧壁厚度 + 位移 var(--lift) */
 body.roe.zero:not(.clk):not(.beast):not(.danger) .dangercell.on{
   --wall:var(--wallUp);
   transform:var(--lift);
@@ -417,19 +408,40 @@ body.roe.zero:not(.clk):not(.beast):not(.danger):not(.blue):not(.eva05) .dangerc
     box-shadow:var(--wall);
   }
 }
-/* 獣化 DANGER dAlert 21 帧 / 880ms 一轮
-   · 常亮 560ms → 抽搐段 320ms → 回常亮
-   · 抽搐段 = 半暗40 亮40 灭80 亮40 灭40 亮40 半暗40（不等长）；「灭」是压到 .43 不是全黑。
+/* 獣化 DANGER dAlert 21 帧 / 880ms 一轮（帧点对齐 GIF 实测）
+   · 0–240ms 稳定亮 → 抽搐段 240–560ms → 560–880ms 稳定亮
+   · 抽搐段 = 半暗40 亮40 灭80 亮40 灭40 亮40 半暗40；「灭」压到 .43 不是全黑。
    steps(1,end) = 每帧保持到下一帧。 */
 @keyframes dAlert{
-  0%     {opacity:.68;--dGlow:var(--gMid);transform:translate(0,-4px)}
-  4.55%  {opacity:.92;--dGlow:var(--gOn); transform:translate(-2px,-2px)}
-  9.09%  {opacity:.43;--dGlow:var(--gOff);transform:translate(0,-4px)}
-  18.18% {opacity:.92;--dGlow:var(--gOn); transform:translate(-2px,-2px)}
-  22.73% {opacity:.43;--dGlow:var(--gOff);transform:translate(0,-4px)}
-  27.27% {opacity:1;  --dGlow:var(--gOn); transform:var(--lift)}
-  31.82% {opacity:.8; --dGlow:var(--gMid);transform:var(--lift)}
-  36.36%,100%{opacity:1;--dGlow:var(--gOn);transform:var(--lift)}
+  0%,27.26%{opacity:1;--dGlow:var(--gOn);transform:var(--lift)}
+  27.27% {opacity:.68;--dGlow:var(--gMid);transform:var(--lift)}
+  31.82% {opacity:.92;--dGlow:var(--gOn); transform:var(--lift)}
+  36.36% {opacity:.43;--dGlow:var(--gOff);transform:var(--lift)}
+  45.45% {opacity:.92;--dGlow:var(--gOn); transform:var(--lift)}
+  50%    {opacity:.43;--dGlow:var(--gOff);transform:var(--lift)}
+  54.55% {opacity:1;  --dGlow:var(--gOn); transform:var(--lift)}
+  59.09% {opacity:.8; --dGlow:var(--gMid);transform:var(--lift)}
+  63.64%,100%{opacity:1;--dGlow:var(--gOn);transform:var(--lift)}
+}
+/* 文字单独抖：按钮本体与底板保持 lift 静止，只让 DANGER EMERGENCY 位移。 */
+/* 上下 1 次、斜向 2 次；斜向帧压在两段消失帧上，文字在按钮消失时保持斜向位移。 */
+@keyframes dStkJit{
+  0%,27.26%{transform:translate(0,0)}
+  27.27% {transform:translate(0,-2px)}      /* 上下 1 */
+  31.82% {transform:translate(0,0)}
+  36.36% {transform:translate(-4px,-2px)}   /* 斜向 1（消失帧） */
+  45.45% {transform:translate(0,0)}
+  50%    {transform:translate(-4px,-2px)}   /* 斜向 2（消失帧） */
+  54.55%,100%{transform:translate(0,0)}
+}
+/* 獣化底板消失：与 dAlert 的两个全暗帧对齐（320–400ms 长帧 / 440–480ms）。
+   steps(1,end) 区间取起点值，文字与抬起位置都保留。 */
+@keyframes dVanish{
+  0%,36.35%{opacity:1}
+  36.36%,45.44%{opacity:0}
+  45.45%,49.99%{opacity:1}
+  50%,54.54%{opacity:0}
+  54.55%,100%{opacity:1}
 }
 
 /* 裏コード：未激活时与 DANGER 同材质同底色，

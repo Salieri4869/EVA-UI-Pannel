@@ -100,7 +100,7 @@ body.roe:is(.beast,.danger):where(:not(.blue)) .box{
   text-shadow:0 0 9px rgba(255,90,110,.62),0 0 24px rgba(255,50,70,.38),0 0 56px rgba(255,30,50,.18);
 }
 
-/* 抬起的内部/外部与通电的主電源：红玻璃 + 暗红侧壁。
+/* 抬起的内部/外部与通电的主電源：红玻璃 + 暗红硬侧壁。
    ⛔ 顺带停掉 pulse 呼吸：animation:pulse 的 filter:brightness(1.1↔1.4) 会把文字光晕一起提亮，
      红底上糊成一团光。只停动画，材质/阴影全用现成的。 */
 body.roe:is(.beast,.danger):where(:not(.blue)) .mode.active,
@@ -123,6 +123,18 @@ body.roe:is(.beast,.danger):where(:not(.blue)) .mode.inactive{
 /* 功能格文字：比标题那档 #ff3a4c 亮一档 */
 body.roe:is(.beast,.danger):where(:not(.blue)) .cell{color:var(--redTxDim)}
 body.roe:is(.beast,.danger):where(:not(.blue)).pw:not(.zero) :is(.cell[data-bar="2"],.cell[data-bar="3"]) .redbar{opacity:1}
+/* RACING 红条：獣化下从内部点击到定格结束保持不亮；定格结束后进入 1.3s 循环 */
+body.roe.beast:where(:not(.blue)):not(.zero):not(.cdrun).pw[data-mode="internal"] .cell[data-bar="3"] .redbar{opacity:0}
+body.roe.beast:where(:not(.blue)):not(.zero).cdrun.pw .cell[data-bar="3"] .redbar{
+  opacity:1;animation:racingCycle 1.3s steps(1,end) infinite;
+}
+@keyframes racingCycle{
+  0%       {opacity:1}
+  38.46%   {opacity:0}
+  46.15%   {opacity:1}
+  53.85%   {opacity:0}
+  61.54%,100%{opacity:1}
+}
 
 /* 裏コード：材质转红；「抬起」仍旧只属于獣化（见 18 章与 19a） */
 body.roe:is(.beast,.danger):where(:not(.blue)) .subbox{
@@ -158,7 +170,7 @@ body.roe:is(.beast,.danger):where(:not(.blue)) .mode.inactive{
 
 /* ═══ 19a 獣化 The Beast · 动效与花屏（body.roe.beast） ═══════
    颜色全在 19 章，这里只有会动的东西：整屏亮度抖 / 标题字抖 / 数码管抖 /
-   DANGER 警报闪 / 幽灵段 / inactive 噪点 / 花屏图层。 */
+   DANGER 警报闪 / 幽灵段 / 花屏图层。 */
 body.roe.beast:not(.zero) :is(.titlejp,.titleen,.titleato)>span{
   display:inline-block;
   animation:chJitA var(--jd,2.2s) steps(1,end) infinite;
@@ -225,10 +237,6 @@ body.roe.beast .mode.inactive .en{
   animation:none;
   opacity:1;
 }
-body.roe.beast .mode.inactive::before{
-  content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .02  0 0 0 0 .05  0 0 0 .9 -.25'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
-}
 
 /* 獣化下的 DANGER 文字 
 (0,4,1) 压过上一条的 (0,3,1) 靠的是权重，不是位置。 */
@@ -237,18 +245,12 @@ body.roe.beast .dangercell .dstk{
   text-shadow:var(--dGlow,var(--gOn));
 }
 
-/* 整屏亮度 */
-body.roe.beast .inner{animation:beastFlick .5s steps(1,end) infinite}
-@keyframes beastFlick{
-  0%{filter:brightness(1.08)}6%{filter:brightness(.95)}14%{filter:brightness(1.1)}20%{filter:brightness(.9)}
-  26%{filter:brightness(.8)}34%{filter:brightness(1)}40%{filter:brightness(.92)}46%{filter:brightness(.82)}
-  54%{filter:brightness(1.05)}60%{filter:brightness(.88)}66%{filter:brightness(.84)}74%{filter:brightness(1.1)}
-  80%{filter:brightness(.9)}86%{filter:brightness(.8)}94%{filter:brightness(1)}
-}
 @media (prefers-reduced-motion:reduce){
   body.roe.beast .dangercell,body.roe.beast .dangercell.on{animation:none}
+  body.roe.beast .dangercell .dstk{animation:none}
   body.roe.beast .inner,
   body.roe.beast .segwrap{animation:none}
+  body.roe.beast.cdrun .cell[data-bar="3"] .redbar{animation:none}
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -264,3 +266,48 @@ body.roe.beast .mode.inactive .gl{opacity:.6}
 .glv{position:absolute;inset:0;pointer-events:none;display:none;z-index:3;background:transparent}
 body.roe.beast .mode:not(.dead) .glv,
 body.roe.beast .powerbox:not(.off) .glv{display:block}
+
+/* A/B V5：三色重排（抬起 / 没抬起 / 闪亮最亮），沿用原版 glv 时间档 */
+body.roe.beast:where(:not(.blue)) .mode.active,
+body.roe.beast:where(:not(.blue)) .powerbox:not(.off){
+  --btnOnBg:rgb(186,11,20);
+  --powerOnBg:var(--btnOnBg);
+  border-color:rgba(255,140,152,.72);
+}
+body.roe.beast:where(:not(.blue)) .mode.inactive{
+  --btnOffBg:rgb(93,7,11);
+  border-color:rgba(255,140,152,.42);
+}
+
+/* 獣化归零：DANGER 复用 ROE 归零内部的抬起红板，本体与文字都不再闪、不再抖 */
+body.roe.zero:not(.clk).beast:where(:not(.blue)) .dangercell,
+body.roe.zero:not(.clk).beast:where(:not(.blue)) .dangercell.on{
+  --wall:var(--wallRedUp);
+  transform:var(--lift);
+  box-shadow:var(--wall);
+  animation:none;
+}
+body.roe.zero:not(.clk).beast:where(:not(.blue)) .dangercell::before{
+  animation:none;
+  background:var(--subBg);
+  border-color:rgba(230,140,158,.62);
+  box-shadow:var(--wall);
+}
+body.roe.zero:not(.clk).beast:where(:not(.blue)) .dangercell .dstk{
+  animation:none;
+  opacity:1;
+  color:#ff3a4c;
+  text-shadow:0 0 9px rgba(255,60,80,.5),0 0 24px rgba(255,40,60,.3);
+}
+
+/* 獣化 / 告急：抬起侧壁改用同材质暗红亚克力，不再压成近黑 */
+body.roe.beast:where(:not(.blue)) .mode.active,
+body.roe.beast:where(:not(.blue)) .powerbox:not(.off){
+  --wall:2px 3px 0 0 rgba(126,8,17,.88),
+         3px 5px 0 -1px rgba(70,5,12,.72);
+}
+body.roe.danger:where(:not(.blue)) .mode.active,
+body.roe.danger:where(:not(.blue)) .powerbox:not(.off){
+  --wall:2px 3px 0 0 rgba(150,30,48,.82),
+         3px 5px 0 -1px rgba(88,12,24,.7);
+}

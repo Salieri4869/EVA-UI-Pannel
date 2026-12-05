@@ -25,11 +25,9 @@ body.roe.eva05{
   --glassV:linear-gradient(180deg,rgba(255,200,60,.5),rgba(255,140,36,.42));
   --rimW:rgba(255,236,160,.65);   /* 亮黄描边：材质沿用 ROE 的玻璃 + 描边结构，只换颜色 */
   --btnRim:rgba(255,226,120,.5);
-  /* 立体侧壁：只换色，几何不动（亮侧面 → 暗侧 → 接触影 → 环境遮蔽） */
-  --wallUp:2px 3px 0 0 rgba(150,108,18,1),
-           3px 5px 0 -1px rgba(52,28,4,.95),
-           5px 10px 16px -3px rgba(0,0,0,.8),
-           8px 22px 30px -14px rgba(0,0,0,.55);
+  /* 抬起厚度槽位：同一块玻璃转过去露出的侧面，透明度由透视遮蔽决定 */
+  --wallUp:2px 3px 0 0 rgba(255,190,70,.26),
+           3px 5px 0 -1px rgba(96,56,8,.2);
   /* 按钮底色 */
   --boxBg:linear-gradient(135deg,rgba(150,96,24,.3),rgba(110,60,16,.34));
   --btnOnBg:linear-gradient(135deg,rgba(255,190,70,.3),rgba(255,120,30,.24));
@@ -156,7 +154,7 @@ body.roe.eva05 .cell .redbar{
 body.roe.eva05 .cell .redbar::before{background:#fff}
 
 /* ── 右下两格：形状 / 位置原样，颜色取告急态的红；弹起、开机瞬闪同 ROE ── */
-body.roe.eva05 .dangercell{--wallUp:var(--wallRedUp)}   /* 红板配红壁（含归零时的抬起） */
+body.roe.eva05 .dangercell{--wallUp:var(--wallRedUp)}   /* 红板配红侧壁 */
 body.roe.eva05 .dangercell::before{
   background:var(--subBg);border-color:rgba(255,140,152,.72);
 }
@@ -199,3 +197,14 @@ body.roe.eva05 .segwrap.live .dot.cd{
   background:radial-gradient(circle at 50% 50%,var(--dc) 0,var(--dm) 45%,var(--de) 78%);
   box-shadow:inset 0 0 0 1.4px rgba(255,250,170,.95),0 0 8px rgba(255,180,40,.8);
 }
+
+/* ROE 全模式（含预备蓝滤镜）：内部 / 外部 / 主電源 无可见描边（保留边框占位与立体侧壁） */
+body.roe :is(#modeInternal,#modeExternal,#powerBox){border-color:transparent}
+/* 蓝滤镜下 .active / .inactive 那两条权重更高，同权重在后面再压一次 */
+body.roe.blue :is(#modeInternal,#modeExternal).active,
+body.roe.blue .mode.inactive:not(.dead){border-color:transparent}
+
+/* 非 EVA05：DANGER / 裏コード 无可见描边。
+   ⛔ EVA05 的 DANGER 底板描边是主题本身的黄红利线，必须保留，不能并进上面那条。 */
+body.roe:where(:not(.eva05)) :is(#dangerCell,#subBox),
+body.roe:where(:not(.eva05)) :is(#dangerCell,#subBox)::before{border-color:transparent}
