@@ -28,6 +28,8 @@ body.roe.eva05{
   /* 抬起厚度槽位：同一块玻璃转过去露出的侧面，透明度由透视遮蔽决定 */
   --wallUp:2px 3px 0 0 rgba(255,190,70,.26),
            3px 5px 0 -1px rgba(96,56,8,.2);
+  --wallEvaRed:2px 3px 0 0 rgba(182,28,37,.62),
+               3px 5px 0 -1px rgba(255,138,150,.34);
   /* 按钮底色 */
   --boxBg:linear-gradient(135deg,rgba(150,96,24,.3),rgba(110,60,16,.34));
   --btnOnBg:linear-gradient(135deg,rgba(255,190,70,.3),rgba(255,120,30,.24));
@@ -154,7 +156,7 @@ body.roe.eva05 .cell .redbar{
 body.roe.eva05 .cell .redbar::before{background:#fff}
 
 /* ── 右下两格：形状 / 位置原样，颜色取告急态的红；弹起、开机瞬闪同 ROE ── */
-body.roe.eva05 .dangercell{--wallUp:var(--wallRedUp)}   /* 红板配红侧壁 */
+body.roe.eva05 .dangercell{--wallUp:var(--wallEvaRed)}   /* 红板配 EVA05 自己的红侧壁 */
 body.roe.eva05 .dangercell::before{
   background:var(--subBg);border-color:rgba(255,140,152,.72);
 }
@@ -163,7 +165,7 @@ body.roe.eva05 .subbox{display:none}   /* EVA05 下不显示 subbox（獣化已�
 body.roe.eva05.edanger .dangercell .dstk{opacity:1}
 body.roe.eva05.edanger .dangercell.on{
   color:#ff3a4c;text-shadow:var(--dstkGlow);
-  transform:var(--lift);--wall:var(--wallRedUp);
+  transform:var(--lift);--wall:var(--wallEvaRed);
   animation:dangerblink .45s steps(1) infinite;
 }
 body.roe.eva05.edanger .dangercell.on::before{
@@ -172,7 +174,9 @@ body.roe.eva05.edanger .dangercell.on::before{
   animation:dPulse .45s steps(1) infinite;
 }
 body.roe.eva05.edanger.zero:not(.clk) .dangercell.on{animation:none}
-body.roe.eva05.edanger.zero:not(.clk) .dangercell.on::before{animation:none}
+body.roe.eva05.edanger.zero:not(.clk) .dangercell.on::before{
+  animation:none;background:var(--subBg);border-color:rgba(255,140,152,.72);
+}
 
 /* ── 补丁：玻璃盖板、充能线、yhot、冒号点 ── */
 
