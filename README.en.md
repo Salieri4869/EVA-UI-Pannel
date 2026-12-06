@@ -20,7 +20,7 @@ An Evangelion-inspired armored HUD countdown / clock. Pure HTML + CSS + inline S
 - **Five power states** — OFF / External / Reserve / Internal / Zero
 - **Three views** — countdown `5:00.00` (centisecond precision), 24H clock, 12H clock
 - **Self-check + scramble boot** — powering up in External lights STOP → SLOW → NORMAL in sequence; entering Internal scrambles the digits, freezes on `5:00.00`, then starts counting
-- **Danger / zero states** — turns blood-red and blinks for the final 7 seconds; on zero the STOP bar locks and the title and DANGER box blink on independent rhythms
+- **Danger / zero states** — turns blood-red and blinks for the final 7 seconds; on zero the STOP bar locks, the title blinks on its own rhythm, and the ROE / EVA-05 DANGER cell lifts and holds still
 - **The Beast (獣化)** — in ROE while powered, click「裏コード」to enter the beast mode Mari triggers in [2.0]
 - **Full keyboard accessible** — Tab to focus, Enter / Space to activate, `F` for the blue filter, `Esc` to leave The Beast
 
@@ -31,7 +31,8 @@ An Evangelion-inspired armored HUD countdown / clock. Pure HTML + CSS + inline S
 ├── README.md / README.en.md
 ├── image/
 │   ├── EOE.jpg
-│   └── ROE.jpg
+│   ├── ROE.jpg
+│   └── EVA-05.jpg
 └── src/
     ├── 活動限界まで.html
     ├── css/
@@ -80,7 +81,7 @@ python3 -m http.server 8080
 
 > While powered off, the digits, mode boxes, buttons and DANGER box all hide — only the black armor silhouette stays. The ROE bottom-left notch still glows; that is intended.
 
-> EVA-05 is a structural variant of ROE: all-English titles, yellow dots on black, and a yellow→orange segment gradient; no Reserve, no Beast, no blue filter, and Danger only pops the DANGER cell.
+> EVA-05 is a structural variant of ROE: all-English titles, yellow dots on black, and a yellow→orange segment gradient; no Reserve, no Beast, no blue filter, and Danger only pops the DANGER cell. At zero the DANGER cell lifts with red text and a frame on a red-plate side wall.
 
 ## 🧠 State Machine
 
@@ -106,12 +107,13 @@ blueOpt{reserve,zero}  // blue-skin switches per scenario (F key)
 | `danger` | Final 7 s: red blink | countdown ≤ 7000 ms |
 | `edanger` | EVA-05 danger: only pops the DANGER cell | EVA-05 + countdown ≤ 7000 ms |
 | `zero` | Limit reached | countdown = 0 |
+| `cdrun` | RACING bar enters its blink loop | after Internal scramble freezes |
 | `blue` | Blue filter active | Reserve by default / `F` at zero |
 | `beast` | The Beast | 「裏コード」click |
 
 There is also `body.dataset.mode = 'internal' | 'external'` for the two label sets.
 
-To jump straight to a state, call `EVA.set({...})` in the console; `EVA.state()` reports the current state and `EVA.reset()` returns to the initial power-off state.
+To jump straight to a state, call `EVA.set({...})` in the console; `EVA.state()` reports the current state and `EVA.reset()` returns to the initial power-off state. The classes on `<body>` are computed by `syncBody()` from the state machine; Danger uses `edanger` in EVA-05 and `danger` in the other themes.
 
 | Target | Code |
 |---|---|

@@ -20,7 +20,7 @@ EVA 风格的装甲风 HUD 倒计时／时钟界面。纯 HTML + CSS + 内联 SV
 - **五种供电状态**：主電源 OFF ／ 外部 ／ 予備 ／ 内部 ／ 归零
 - **三视图**：倒计时 `5:00.00`（厘秒）／ 24H 时钟 ／ 12H 时钟
 - **开机自检 + 乱码启动**：外部通电时 STOP → SLOW → NORMAL 依次点亮；切内部先随机乱码，定格 `5:00.00` 再起跑
-- **警戒 / 归零**：最后 7 秒整体切红闪烁；归零锁 STOP 红条，标题与 DANGER 框分组异步闪烁
+- **警戒 / 归零**：最后 7 秒整体切红闪烁；归零锁 STOP 红条，标题分组异步闪烁，ROE / EVA-05 的 DANGER 格抬起后静止
 - **獣化（The Beast）**：ROE 通电下点「裏コード」，进入[破]里真希波启动的野兽模式
 - **全键盘可操作**：Tab 聚焦、Enter / Space 触发、F 切蓝、Esc 退獣化
 
@@ -31,7 +31,8 @@ EVA 风格的装甲风 HUD 倒计时／时钟界面。纯 HTML + CSS + 内联 SV
 ├── README.md / README.en.md
 ├── image/
 │   ├── EOE.jpg
-│   └── ROE.jpg
+│   ├── ROE.jpg
+│   └── EVA-05.jpg
 └── src/
     ├── 活動限界まで.html
     ├── css/
@@ -106,12 +107,13 @@ blueOpt{reserve,zero}  // 蓝滤镜在各场景的开关（F 键切）
 | `danger` | 最后 7 秒：切红闪烁 | 倒计时 ≤ 7000ms |
 | `edanger` | EVA-05 告急：只弹出 DANGER 格 | EVA-05 + 倒计时 ≤ 7000ms |
 | `zero` | 活動限界到達 | 倒计时 = 0 |
+| `cdrun` | RACING 红条进入闪烁循环 | 内部乱码定格后 |
 | `blue` | 蓝滤镜生效（EVA-05 无此类） | 予備默认开 / 归零按 F |
 | `beast` | 獣化 | 点「裏コード」 |
 
 另有一个 `body.dataset.mode = 'internal' | 'external'`，给内部/外部两套文案用。
 
-想直接切到某个状态，在控制台调 `EVA.set({...})` 即可；`EVA.state()` 看当前状态，`EVA.reset()` 回初始断电态。
+想直接切到某个状态，在控制台调 `EVA.set({...})` 即可；`EVA.state()` 看当前状态，`EVA.reset()` 回初始断电态。body 上的 class 由 `syncBody()` 按状态机算出，告急态 EVA-05 用 `edanger`、其他主题用 `danger`。
 
 | 目标 | 代码 |
 |---|---|
