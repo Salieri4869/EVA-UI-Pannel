@@ -312,21 +312,10 @@
 
 </div></div>
 
-<!-- 底部热区-->
-<div class="hintzone">
-  <span class="hinthot" aria-hidden="true"></span>
-  <p class="hint">「主電源供給システム」断电重启 · 「内部 / 外部」切换供电模式 ·「活動限界まで」左侧小方块 [倒计时 / 24H / 12H ]时钟 · 左下角斜槽：EOE → ROE → ROE EVA-05 配色 · 獣化（Esc 退出）· F：蓝色滤镜 · G:A.T Field滤镜</p>
-</div>
-
+<script src="./js/random.js"></script>
+<script src="./js/glitch.js"></script>
+<script src="./js/config.js"></script>
 <script>
-/* 两个 IIFE 共用的随机工具 */
-const rndUtil = {
-  unit: n => Math.random() * n,
-  between: (a, b) => a + Math.random() * (b - a),
-  int: (a, b) => Math.round(a + Math.random() * (b - a)),
-  pick: a => a[(Math.random() * a.length) | 0],
-  clamp: (v, a, b) => Math.max(a, Math.min(b, v))
-};
 
 (function(){
 'use strict';
@@ -347,7 +336,7 @@ const STAGE_H = cssPx('--stageH');
 const BLEED   = cssPx('--bleed');
 
 /* 计时参数 */
-const DURATION_MS   = 5 * 60 * 1000;  /* 一轮恰好 5 分钟 */
+let durationMs      = window.EVA_CFG.durationMs;  /* 一轮时长：默认 5 分钟，可由配置模块改 */
 const DANGER_AT_MS  = 7000;           /* 最后 7 秒进入警戒色 */
 const SEG_LIGHT_MS  = 100;            /* 乱码前全部数码管点亮 */
 const SCRAMBLE_MS   = 200;            /* 切入内部时的乱码时长 */
@@ -662,7 +651,13 @@ function applySegShape(isRoe){
 /* 只取倒计时的冒号点(.dot.cd)：用 .dot 会把时钟那 4 个点也选进来，
    乱码时设的 opacity 会残留到时钟视图，表现为冒号点随机少几个。 */
 const countdownDotEls = [...ui.segWrap.querySelectorAll('.dot.cd')];
+const clockDotEls = [...ui.clockDig.querySelectorAll('.dot')];
 let dotsDithered = false;
+
+/* 宽档（10 分以上）复用 6 位时钟数码管；短档仍用原 5 位 */
+function cdIsWide(){ return window.EVA_CFG.tier() !== 'short'; }
+function cdDigits(){ return cdIsWide() ? clockDigits : countdownDigits; }
+function cdDots(){ return cdIsWide() ? clockDotEls : countdownDotEls; }
 
 function clearDotDither(){
   if (!dotsDithered) return;
@@ -672,18 +667,15 @@ function clearDotDither(){
 
 function drawCountdown(ms){
   clearDotDither();
-  const centis = Math.floor((ms > 0 ? ms : 0) / 10);
-  const seconds = Math.floor(centis / 100) % 60;
-  setDigitMask(countdownDigits, 0, SEG_MASK[Math.min(Math.floor(centis / 6000), 9)]);
-  setDigitMask(countdownDigits, 1, SEG_MASK[(seconds / 10) | 0]);
-  setDigitMask(countdownDigits, 2, SEG_MASK[seconds % 10]);
-  setDigitMask(countdownDigits, 3, SEG_MASK[Math.floor(centis / 10) % 10]);
-  setDigitMask(countdownDigits, 4, SEG_MASK[centis % 10]);
+  const f = window.EVA_CFG.format(ms);
+  const digits = cdDigits();
+  for (let i = 0; i < f.count; i++) setDigitMask(digits, i, SEG_MASK[f.digits[i]]);
 }
 
 function clearCountdown(){
   clearDotDither();
-  for (let i = 0; i < countdownDigits.length; i++) setDigitMask(countdownDigits, i, 0);
+  const digits = cdDigits();
+  for (let i = 0; i < digits.length; i++) setDigitMask(digits, i, 0);
 }
 
 let timeMarker = '';
@@ -731,13 +723,14 @@ function makeGlitchMask(){
 
 function drawScramble(){
   const deadSeg = 1 << ((Math.random() * 7) | 0);
-  for (let i = 0; i < countdownDigits.length; i++){
+  const digits = cdDigits();
+  for (let i = 0; i < digits.length; i++){
     let mask = makeGlitchMask();
     if (Math.random() < 0.3) mask &= ~deadSeg;
     for (let guard = 0; countSegs(mask) < 2 && guard < 8; guard++) mask |= 1 << ((Math.random() * 7) | 0);
-    setDigitMask(countdownDigits, i, mask);
+    setDigitMask(digits, i, mask);
   }
-  for (const dot of countdownDotEls) dot.style.opacity = Math.random() < 0.45 ? '0' : '';
+  for (const dot of cdDots()) dot.style.opacity = Math.random() < 0.45 ? '0' : '';
   dotsDithered = true;
 }
 
@@ -763,13 +756,15 @@ let duskOpt = false;   /* G 滤镜（紫→红渐变）：只在 ROE 非獣化 /
 /* 功能条：null = 跟模式推导（内部→RACING / 外部→NORMAL / 归零→STOP）；手动点过就记住，模式一变即清空 */
 let barOverride = null;
 
-let remainingMs = DURATION_MS;
+let remainingMs = durationMs;
 let endTime     = 0;
 let isDanger    = false;
 let isRunning   = false;
 let isFrozen    = false;
 let racingLive  = false;   /* RACING 红条：定格结束后才进入闪烁循环 */
 const debugForce = { danger:null, blue:null };   /* 控制台锁定项：null = 交回状态机，true/false = 强制开/关 */
+const ruleForce = { danger:false, blue:false, dusk:false, beast:false };  /* 规则触发的当前效果；每次触发整体替换，不占用控制台锁 */
+function clearRuleForce(){ ruleForce.danger = ruleForce.blue = ruleForce.dusk = ruleForce.beast = false; }
 
 let countdownRaf = 0;
 let scrambleRaf  = 0;
@@ -798,7 +793,7 @@ function clearBootDanger(){
 
 /* 4:59:80 灭灯（.boot → .raised）、4:59:74 落下*/
 function syncBootLook(ms){
-  const left = DURATION_MS - ms;
+  const left = durationMs - ms;
   if (left < BOOT_OFF_MS) return;
   const el = ui.dangerCell;
   if (el.classList.contains('boot')){
@@ -808,6 +803,21 @@ function syncBootLook(ms){
   if (left >= BOOT_DROP_MS) el.classList.remove('raised');
 }
 
+/* 规则动作作为独立层生效：每次触发整体替换，可由后续规则或手动操作覆盖 */
+function applyActions(hits){
+  if (!hits || !hits.length) return;
+  clearRuleForce();
+  for (const act of hits){
+    if (act.danger) ruleForce.danger = true;
+    if (act.blue)   ruleForce.blue   = true;
+    if (act.dusk)   ruleForce.dusk   = true;
+    if (act.beast)  ruleForce.beast  = true;
+  }
+  if (debugForce.danger === null) isDanger = realDanger();
+  beast = ruleForce.beast && roe && isPowered() && !eva05;
+  render();
+}
+
 function tick(now){
   if (!isRunning) return;
   remainingMs = endTime - now;
@@ -815,6 +825,7 @@ function tick(now){
   drawCountdown(remainingMs);
   syncBootLook(remainingMs);
   setDanger(realDanger());
+  applyActions(window.EVA_CFG.checkRules('countdown', remainingMs));
   if (remainingMs === 0){ triggerZero(); return; }
   countdownRaf = requestAnimationFrame(tick);
 }
@@ -831,14 +842,18 @@ function setLive(on){ ui.segWrap.classList.toggle('live', on); }
 function startCountdown(){
   stopCountdown();
   setLive(false);
-  remainingMs = DURATION_MS;
+  durationMs = window.EVA_CFG.durationMs;
+  remainingMs = durationMs;
   isRunning = true;
+  clearRuleForce();
   setDanger(false);
+  window.EVA_CFG.resetFired('countdown');
 
   const preLight = roe ? SEG_LIGHT_MS : 0;
   if (preLight){
     clearDotDither();
-    for (let i = 0; i < countdownDigits.length; i++) setDigitMask(countdownDigits, i, 0x7F);
+    const preDigits = cdDigits();
+    for (let i = 0; i < preDigits.length; i++) setDigitMask(preDigits, i, 0x7F);
   } else {
     drawScramble();
   }
@@ -859,7 +874,7 @@ function startCountdown(){
     if (elapsed >= preLight + SCRAMBLE_MS){
       scrambleRaf = 0;
       setLive(true);
-      drawCountdown(DURATION_MS);
+      drawCountdown(durationMs);
       holdTimeout = setTimeout(() => {
         holdTimeout = 0;
         endTime = performance.now() + remainingMs;
@@ -917,7 +932,7 @@ function syncCountdown(){
       remainingMs = 0;
       drawCountdown(0);
     } else {
-      remainingMs = DURATION_MS;
+      remainingMs = durationMs;
       clearCountdown();
     }
     return;
@@ -934,6 +949,8 @@ function startClock(){
     clockTimeout = 0;
     if (viewMode === VIEW_COUNTDOWN) return;
     drawClock(viewMode === VIEW_CLOCK_12);
+    const now = new Date();
+    applyActions(window.EVA_CFG.checkRules('clock', now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60));
     clockTimeout = setTimeout(step, 1000 - (Date.now() % 1000) + 10);
   };
   step();
@@ -957,12 +974,15 @@ function blueScope(){
 }
 /* 蓝滤镜是否生效：控制台锁定优先；否则场景开关为开。予備遇告急让位给红滤镜（归零则蓝滤镜优先） */
 /* G 滤镜（紫→红渐变）：ROE、非獣化、非 EVA05 时才允许；开着时优先于蓝滤镜 */
+/* 内置铁律：倒计时运行中进入最后 7 秒（非时钟态），红必须显示、滤镜让位；控制台锁仍优先 */
+function ironDanger(){ return isRunning && !isClockMode() && remainingMs <= DANGER_AT_MS; }
 function duskScope(){ return roe && !beast && !eva05; }
-function duskActive(){ return duskOpt && duskScope(); }
+function duskActive(){ return (duskOpt || ruleForce.dusk) && duskScope() && !ironDanger(); }
 
 function blueActive(){
   if (duskActive()) return false;
   if (debugForce.blue !== null) return debugForce.blue;
+  if (ruleForce.blue && roe && !beast && !eva05 && !ironDanger()) return true;   /* 规则予备：让位给内置告急 */
   const k = blueScope();
   return !!k && blueOpt[k] && !(k === 'reserve' && isDanger && !isClockMode());
 }
@@ -978,22 +998,25 @@ function syncBody(){
   cls.toggle('beast', beast);
   cls.toggle('pw', isPowered());
   cls.toggle('clk', isClock);
+  cls.toggle('cd-wide', cdIsWide());
   cls.toggle('cdrun', racingLive);
   cls.toggle('zero', mode === MODE_ZERO);
   cls.toggle('reserve', mode === MODE_RESERVE);
   cls.toggle('blue', blue);
   cls.toggle('dusk', dusk);
-  cls.toggle('danger', isDanger && !isClock && !blue && !eva05 && !dusk);
+  /* 规则/控制台强制的红在时钟态也显示；倒计时自然告急仍只在非时钟态 */
+  const forcedDanger = debugForce.danger === true || ruleForce.danger;
+  cls.toggle('danger', isDanger && (!isClock || forcedDanger) && !blue && !eva05 && !dusk);
   cls.toggle('ddanger', isDanger && !isClock && dusk);   /* G 滤镜：与 EVA05 同理，只让 DANGER 格弹出，不整屏变红 */
-  cls.toggle('edanger', isDanger && !isClock && eva05);   /* EVA05：只让 DANGER 格弹出，不整屏变红 */
+  cls.toggle('edanger', isDanger && eva05 && (!isClock || forcedDanger));   /* EVA05：只让 DANGER 格弹出，不整屏变红 */
   document.body.dataset.mode = isInternal() ? 'internal' : 'external';
 }
 
-/* 告急的真实值（不含控制台强制）：仅倒计时运行时由剩余时间决定 */
-function realDanger(){ return isRunning && remainingMs <= DANGER_AT_MS; }
+/* 告急的真实值（不含控制台强制）：倒计时剩余时间 + 规则触发的红（规则红可持续到下次触发或复位） */
+function realDanger(){ return (isRunning && remainingMs <= DANGER_AT_MS) || ruleForce.danger; }
 
 function setDanger(on){
-  if (debugForce.danger !== null) return;
+  if (debugForce.danger !== null || ruleForce.danger) return;  /* 控制台锁 / 规则红期间状态机不覆盖 */
   if (isDanger === on) return;
   isDanger = on;
   syncBody();
@@ -1027,8 +1050,8 @@ function render(){
   const isReserve = mode === MODE_RESERVE;
   const zero = mode === MODE_ZERO;
 
-  if (!roe || !powered || eva05) beast = false;           /* 归一：獣化只在通电的 ROE 下成立 */
-  if (!duskScope()) duskOpt = false;                       /* 归一：G 滤镜离开 ROE 非獣化范围即关闭 */
+  if (!roe || !powered || eva05){ beast = false; ruleForce.beast = false; }  /* 归一：獣化只在通电的 ROE 下成立 */
+  if (!duskScope()){ duskOpt = false; ruleForce.dusk = false; }              /* 归一：G 滤镜离开 ROE 非獣化范围即关闭 */
   syncBody();
   applySegShape(roe);   /* EVA05 的段形同 ROE */
   ui.themeTag.textContent = eva05 ? 'EVA-05' : (roe ? 'ROE' : 'EOE');
@@ -1098,6 +1121,7 @@ function bindActivate(el, handler){
 function onPowerClick(){
   const next = isPowered() ? MODE_OFF : MODE_EXTERNAL;
   viewMode = VIEW_COUNTDOWN;
+  if (next === MODE_OFF){ clearRuleForce(); isDanger = false; }
   applyMode(next);
   if (isPowered()) runPowerSequence();
 }
@@ -1267,14 +1291,7 @@ function onSubbox(event){
 }
 bindActivate(ui.subBox, onSubbox);
 addEventListener('keydown', event => {
-  if (event.key === 'Escape' && beast){ beast = false; render(); }
-  if (event.key.toLowerCase() === 'g' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey){
-    if (duskScope()){ duskOpt = !duskOpt; render(); }
-  }
-  if (event.key.toLowerCase() === 'f' && !event.repeat && !event.ctrlKey && !event.metaKey && !duskActive()){
-    const k = blueScope();
-    if (k){ blueOpt[k] = !blueOpt[k]; render(); }
-  }
+  if (event.key === 'Escape' && beast){ beast = false; ruleForce.beast = false; render(); }
 });
 
 /* ── 11 自适应缩放 ───────────────────────────────────────── */
@@ -1324,6 +1341,8 @@ window.EVA = {
     return { mode:MODE_NAME[mode], viewMode, roe, eva05, beast, danger:isDanger, blue:blueActive(), dusk:duskActive() };
   },
   reset(){
+    window.EVA_CFG.resetAll();
+    clearRuleForce();
     debugForce.danger = debugForce.blue = null;
     viewMode = VIEW_COUNTDOWN;
     roe = eva05 = beast = duskOpt = false; isDanger = false;
@@ -1331,6 +1350,37 @@ window.EVA = {
     applyMode(MODE_OFF);
   }
 };
+
+/* 配置模块挂载：时长/规则由 EVA_CFG 自管并持久化，这里只接状态机与渲染 */
+window.EVA_CFG.mount({
+  onFire: act => applyActions([act]),
+  onConfigChange: () => {
+    clearRuleForce();
+    isDanger = realDanger();
+    durationMs = window.EVA_CFG.durationMs;
+    if (mode === MODE_ZERO && !isClockMode()){ remainingMs = 0; drawCountdown(0); }
+    render();
+  },
+  getFilters: () => ({ blue:blueActive(), dusk:duskActive(), blueScope:!!blueScope(), duskScope:duskScope() }),
+  onFilter: name => {
+    if (name === 'dusk'){
+      if (duskScope()){
+        const wasOn = duskActive();
+        ruleForce.dusk = false; ruleForce.danger = false; isDanger = realDanger();
+        duskOpt = !wasOn; render();
+      }
+    } else if (name === 'blue'){
+      if (!duskActive()){
+        const k = blueScope();
+        if (k){
+          const wasOn = blueActive();
+          ruleForce.blue = false; ruleForce.danger = false; isDanger = realDanger();
+          blueOpt[k] = !wasOn; render();
+        }
+      }
+    }
+  }
+});
 
 render();
 fitPanel();
@@ -1342,172 +1392,6 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
 
 })();
 
-/* ═══ 獣化：内部 / 外部 / 主電源 花屏效果 ═══ */
-(function(){
-  const boxes = ['modeInternal','powerBox','modeExternal'].map(id=>document.getElementById(id)).filter(Boolean);
-  if(!boxes.length) return;
-  const rand=rndUtil.between, randInt=rndUtil.int, pick=rndUtil.pick, clamp=rndUtil.clamp;
-  let glitchOn = false;
-  const glitches = boxes.map(box=>{
-    const gl=document.createElement('div'); gl.className='gl'; gl.setAttribute('aria-hidden','true');
-    box.appendChild(gl);
-    const lv=document.createElement('div'); lv.className='glv'; lv.setAttribute('aria-hidden','true');
-    box.insertBefore(lv,gl);
-    return {box,gl,lv,timer:0,busy:0,lvTimer:0,isPower:box.id==='powerBox'};
-  });
-  const weak = s => s.box.classList.contains('inactive');
-
-  // 创建一个一次性元素并播放动画，结束后移除；播放期间把按钮抬到最上层
-  function spawn(s, css, frames, opt){
-    const e=document.createElement('i');
-    e.style.cssText=css;
-    s.gl.appendChild(e);
-    s.busy++; s.box.style.zIndex=30;
-    const a=e.animate(frames,opt);
-    a.onfinish=a.oncancel=()=>{
-      e.remove();
-      if(--s.busy<=0){ s.busy=0; s.box.style.zIndex=''; }
-    };
-  }
-  const steps=n=>'steps('+n+',end)';
-
-  // ① 整板偏粉/洋红闪一下
-  function tint(s,k){
-    const c='rgba(255,'+randInt(60,100)+','+randInt(140,190)+','+(rand(.22,.36)*k).toFixed(2)+')';
-    spawn(s,'inset:0;background:'+c,
-      [{opacity:0},{opacity:1},{opacity:.25},{opacity:.9},{opacity:0}],
-      {duration:rand(140,280),easing:steps(5)});
-  }
-
-  // ② 分块明暗不一
-  function blocks(s,k){
-    const W=s.box.clientWidth,H=s.box.clientHeight;
-    const n=randInt(2,4);
-    for(let i=0;i<n;i++){
-      const dark=Math.random()<.55;
-      const w=dark?Math.round(rand(.06,.15)*W):Math.round(rand(.25,.65)*W);
-      const h=dark?Math.max(4,Math.round(rand(.10,.28)*H)):Math.round(rand(.35,1)*H);
-      const x=Math.round(rand(0,W-w)), y=Math.round(rand(0,H-h));
-      const c=dark?'rgba(20,0,6,'+(rand(.35,.55)*k).toFixed(2)+')':'rgba(255,50,70,'+(rand(.16,.28)*k).toFixed(2)+')';
-      spawn(s,'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;background:'+c,
-        [{opacity:0},{opacity:1},{opacity:.4},{opacity:1},{opacity:0}],
-        {duration:rand(110,260),delay:rand(0,90),easing:steps(5)});
-    }
-  }
-
-  // ③ 字上盖一小撮马赛克方块
-  function mosaic(s,k){
-    const W=s.box.clientWidth,H=s.box.clientHeight;
-    const m=Math.max(3,Math.round(H*rand(.06,.12)));
-    const cx=Math.round(rand(.05,.75)*W/m)*m, cy=Math.round(rand(.05,.7)*H/m)*m;
-    const n=randInt(4,12), seen=new Set();
-    for(let i=0;i<n;i++){
-      const gx=clamp(cx+randInt(-3,3)*m,0,W-m), gy=clamp(cy+randInt(-2,2)*m,0,H-m);
-      const key=gx+','+gy; if(seen.has(key)) continue; seen.add(key);
-      const c=pick(['#ff2a40','#ff2a40','#d01428','#ff7a88','#ff2a40','#5a0816']);
-      spawn(s,'left:'+gx+'px;top:'+gy+'px;width:'+m+'px;height:'+m+'px;background:'+c,
-        [{opacity:0},{opacity:.9*k+.1},{opacity:0,offset:.55},{opacity:.8*k},{opacity:0}],
-        {duration:rand(90,220),delay:rand(0,70),easing:steps(4)});
-    }
-  }
-
-  // ④ 红条：1~3 条，长短不一（单个方块 → 长条），上下挨得近、左右错开；
-  function bars(s,k){
-    const W=s.box.clientWidth,H=s.box.clientHeight;
-    const n=weak(s)?randInt(1,2):randInt(1,3);
-    const overflow=Math.random()<.22;
-    let y=rand(.05,.8)*H;
-    for(let i=0;i<n;i++){
-      const h=Math.max(3,Math.round(H*rand(.11,.27)));
-      const kind=pick(['sq','short','short','long','long']);
-      const w=kind==='sq'?h:kind==='short'?Math.round(rand(.14,.36)*W):Math.round(rand(.5,.95)*W);
-      let x=rand(0,Math.max(0,W-w));
-      let yy=y;
-      if(overflow && i===0){
-        if(Math.random()<.65) x = pick([-1,1])>0 ? W-w*rand(.5,.9) : -w*rand(.1,.5);   // 左右溢出
-        else yy = pick([-1,1])>0 ? H-h*rand(.2,.6) : -h*rand(.4,.9);                    // 上下溢出
-      } else {
-        yy=clamp(yy,0,H-h);
-      }
-      const dx=pick([-1,1])*rand(.04,.2)*W;
-      const a=(.78*k+.15).toFixed(2);
-      spawn(s,'left:'+x.toFixed(1)+'px;top:'+yy.toFixed(1)+'px;width:'+w+'px;height:'+h+'px;background:#ff1f36',
-        [{opacity:0,transform:'translateX(0)'},
-         {opacity:a,transform:'translateX(0)',offset:.18},
-         {opacity:a*.55,transform:'translateX('+dx*.5+'px)',offset:.5},
-         {opacity:a,transform:'translateX('+dx+'px)',offset:.78},
-         {opacity:0,transform:'translateX('+dx+'px)'}],
-        {duration:rand(100,300),delay:rand(0,90),easing:steps(5)});
-      y += pick([-1,1])*h*rand(1.1,2.4);
-      y = clamp(y,0,H-h);
-    }
-  }
-
-  function burst(s){
-    const k=weak(s)?.55:1;
-    const fx=[];
-    if(Math.random()<.75) fx.push(bars);
-    if(Math.random()<.40) fx.push(mosaic);
-    if(Math.random()<.35) fx.push(blocks);
-    if(Math.random()<.25) fx.push(tint);
-    if(!fx.length) fx.push(bars);
-    fx.forEach(f=>f(s,k));
-    if(Math.random()<.3) setTimeout(()=>{ if(isBeast()) bars(s,k); },randInt(70,180));  // 连抽
-  }
-
-  /* ═══ 亮度硬切═══ */
-  const FRAME = 40;          // 一帧毫秒数
-  const LV_PROFILE = {
-    bright:{base:180,levels:[[0,.70],[36,.21],[-36,.07],[-72,.02]],
-            hold:d=>d===0?randInt(3,9):randInt(1,2)},
-    power: {base:180,levels:[[0,.62],[-36,.33],[-72,.05]],
-            hold:d=>d===0?randInt(2,8):(d===-36?randInt(3,6):1)},
-    dim:   {base:108,levels:[[-36,.30],[0,.27],[36,.37],[72,.06]],
-            hold:()=>randInt(1,5)}
-  };
-  function lvProfile(s){ return s.isPower?LV_PROFILE.power:(weak(s)?LV_PROFILE.dim:LV_PROFILE.bright); }
-  function wpick(levels){ let r=Math.random(); for(const [v,w] of levels){ if((r-=w)<0) return v; } return levels[0][0]; }
-  function lvApply(s,d,base){
-    const el=s.lv;
-    if(!d){ el.style.background='transparent'; el.style.mixBlendMode='normal'; return; }
-    if(d>0){
-      el.style.mixBlendMode='plus-lighter';
-      el.style.background = s.box.classList.contains('mode')
-        ? 'rgb(7,6,3)'
-        : 'rgb('+Math.round(d)+','+Math.round(d*.12)+','+Math.round(d*.18)+')';
-    }
-    else   { el.style.mixBlendMode='normal';       el.style.background='rgba(0,0,0,'+Math.min(.8,-d/base).toFixed(2)+')'; }
-  }
-  function lvLoop(s){
-    const pf=lvProfile(s);
-    const d=wpick(pf.levels);
-    lvApply(s,d,pf.base);
-    s.lvTimer=setTimeout(()=>{
-      if(glitchOn){ if(!document.hidden) lvLoop(s); else s.lvTimer=setTimeout(()=>lvLoop(s),300); }
-      else { s.lvTimer=0; lvApply(s,0,1); }
-    }, pf.hold(d)*FRAME);
-  }
-
-  function isBeast(){ return glitchOn && !document.hidden; }
-  function loop(s){
-    s.timer=setTimeout(()=>{
-      if(isBeast() && getComputedStyle(s.gl).display!=='none') burst(s);
-      if(glitchOn) loop(s); else s.timer=0;
-    }, weak(s)?rand(1200,3200):rand(380,1500));
-  }
-  function sync(on){
-    glitchOn = !!on;
-    glitches.forEach(s=>{
-      if(on && !s.timer){ loop(s); setTimeout(()=>{ if(isBeast()) burst(s); },rand(0,250)); }
-      if(on && !s.lvTimer) lvLoop(s);
-      if(!on && s.timer){ clearTimeout(s.timer); s.timer=0; }
-      if(!on && s.lvTimer){ clearTimeout(s.lvTimer); s.lvTimer=0; lvApply(s,0,1); }
-    });
-  }
-  /* 启停由 render() 显式通知；启动时按 body 现状补一次 */
-  window.EVA_GLITCH = sync;
-  sync(document.body.classList.contains('beast'));
-})();
 </script>
 </body>
 </html>
