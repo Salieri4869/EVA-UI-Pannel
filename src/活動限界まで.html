@@ -333,14 +333,15 @@
 'use strict';
 
 /* ═══ 行为层 ═══════════════════════════════════════════════════
-   状态只写 mode / viewMode / roe / beast / isDanger（另有 barOverride、blueOpt 两个覆盖项），
+   状态只写 mode / viewMode / roe / beast / isDanger / duskOpt，
+   覆盖项：barOverride / blueOpt / debugForce（控制台锁）/ ruleForce（规则触发）。
    render() → syncBody() 算成 body 类，CSS 只看类：
    roe 配色 · beast 獣化 · pw 通电 · clk 时钟 · zero 归零 · danger 最后 7 秒 · reserve 予備 · blue 蓝滤镜
-   分节：01 常量 02 DOM 03 乱码 04 数码管 05 状态量 06 倒计时 07 时钟 08 渲染 09 交互 10 獣化 11 缩放 */
+   分节：01 常量 02 DOM 03 乱码 04 数码管 05 状态量 06 倒计时 07 时钟 08 渲染 09 交互 10 獣化 */
 
 /* ── 01 常量 ─────────────────────────────────────────────── */
 const SVG_NS = 'http://www.w3.org/2000/svg';
-/* 画布尺寸来自 CSS 令牌（见 03 设计令牌），这里不再另写一份 */
+/* 画布尺寸取自 CSS 变量 --stageW/--stageH/--bleed*/
 const rootStyle = getComputedStyle(document.documentElement);
 const cssPx = name => parseFloat(rootStyle.getPropertyValue(name));
 const STAGE_W = cssPx('--stageW');
@@ -758,7 +759,7 @@ let mode = MODE_OFF;
 const isPowered  = () => mode !== MODE_OFF;
 const isInternal = () => mode === MODE_INTERNAL || mode === MODE_ZERO;
 
-const blueOpt = { reserve:true, zero:false };   // 蓝滤镜各场景的开关（F 键切）：予備默认开，内部归零默认关
+const blueOpt = { reserve:true, zero:false };   // 蓝滤镜各场景的开关：予備默认开，内部归零默认关
 let viewMode = VIEW_COUNTDOWN;
 let roe     = false;
 let eva05   = false;   /* ROE EVA05 = roe 的变体（roe 与 eva05 同时为 true）：无獣化 / 予備 / 蓝滤镜 / 整屏红色告急 */
@@ -845,7 +846,7 @@ function tick(now){
 function triggerZero(){
   isRunning = false;
   countdownRaf = 0;
-  blueOpt.zero = false;   // 每次归零都回到默认关，按 F 手动开启
+  blueOpt.zero = false;   // 每次归零都回到默认关，由配置面板按钮开启
   applyMode(MODE_ZERO);
 }
 
