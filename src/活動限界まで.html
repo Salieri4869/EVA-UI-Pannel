@@ -34,6 +34,17 @@
   </filter>
 </svg>
 
+<script>
+/* 首帧前定缩放；尺寸取自 CSS 变量 */
+(function(){
+  var r=document.documentElement,c=getComputedStyle(r),
+      w=parseFloat(c.getPropertyValue('--stageW')),
+      h=parseFloat(c.getPropertyValue('--stageH'));
+  function f(){r.style.setProperty('--fit-scale',Math.min(innerWidth/w,innerHeight/h))}
+  f();addEventListener('resize',f);
+})();
+</script>
+
 <div class="panel" id="panel"><div class="inner">
 
   <!-- ═══ 底层 ═══ -->
@@ -1295,21 +1306,6 @@ addEventListener('keydown', event => {
   if (event.key === 'Escape' && beast){ beast = false; ruleForce.beast = false; render(); }
 });
 
-/* ── 11 自适应缩放 ───────────────────────────────────────── */
-let fitQueued = false;
-function fitPanel(){
-  fitQueued = false;
-  const scale = Math.min(
-    innerWidth / STAGE_W,
-    innerHeight / STAGE_H
-  );
-  ui.panel.style.transform = `translate(-50%,-50%) scale(${scale})`;
-}
-addEventListener('resize', () => {
-  if (fitQueued) return;
-  fitQueued = true;
-  requestAnimationFrame(fitPanel);
-}, { passive: true });
 
 /* 控制台调试入口：EVA.set({...}) 改状态并统一走 render()。
    mode: off / external / reserve / internal / zero；clock: true(24H) / 12 / false(倒计时)。
@@ -1384,7 +1380,6 @@ window.EVA_CFG.mount({
 });
 
 render();
-fitPanel();
 requestAnimationFrame(() => requestAnimationFrame(() => {
   mode = MODE_EXTERNAL;
   render();

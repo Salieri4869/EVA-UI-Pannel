@@ -103,7 +103,7 @@ body.danger:where(:not(.roe)){
   position:absolute;
   left:50%;top:50%;
   width:var(--stageW);height:var(--stageH);
-  transform:translate(-50%,-50%);
+  transform:translate(-50%,-50%) scale(var(--fit-scale,1));
   transform-origin:center;
   overflow:hidden;
   filter:drop-shadow(0 20px 40px rgba(0,0,0,.85));
@@ -237,6 +237,9 @@ body:not(.pw) .segwrap{visibility:hidden}
 .clockdig{position:absolute;inset:0;display:none}
 body.clk .clockdig{display:block}
 body.clk .cd{display:none}
+/* 宽档（10 分以上）倒计时复用 6 位时钟数码管：显示它、隐藏原 5 位 */
+body.cd-wide:not(.clk) .clockdig{display:block}
+body.cd-wide:not(.clk) .cd{display:none}
 
 /* ── 12 右列信息框 ───────────────────────────────────────── */
 .box{
