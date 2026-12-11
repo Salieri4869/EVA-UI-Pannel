@@ -265,7 +265,9 @@ body.cd-wide:not(.clk) .cd{display:none}
 body.reserve :where(#modeExternal) .en{transform:translateX(2.11px) scaleX(.9077)}
 .mode .zebra{
   position:absolute;top:0;bottom:0;right:0;width:40px;
-  background:linear-gradient(-45deg,var(--zl) 0 12.5%,var(--zl2) 12.5% 25%,var(--zl) 25% 37.5%,var(--zl2) 37.5% 50%,var(--zl) 50% 62.5%,var(--zl2) 62.5% 75%,var(--zl) 75% 87.5%,var(--zl2) 87.5%);
+  /* 7 段等宽，从左上角起算：红 空 红 空 红 空 红 —— 左上、右下两个角各是一个红色三角（参考图）。
+     135deg 的渐变线从左上角走到右下角，百分比 = 对角位置，等宽段正好各占 1/7 */
+  background:linear-gradient(135deg,var(--zl) 0 14.2857%,var(--zl2) 14.2857% 28.5714%,var(--zl) 28.5714% 42.8571%,var(--zl2) 42.8571% 57.1428%,var(--zl) 57.1428% 71.4285%,var(--zl2) 71.4285% 85.7142%,var(--zl) 85.7142%);
   transition:opacity .3s;
 }
 .mode:not(.active) .zebra{opacity:0}
