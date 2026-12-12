@@ -339,15 +339,17 @@ body.roe.beast .dangercell,
 body.roe.danger .dangercell.on{
   color:#ff3a4c;text-shadow:var(--dstkGlow);
 }
+/* 告急 DANGER：底板照獣化用同一块纯红 --subBg，去黑底；本体与底板都不闪，只保留抬起。
+   ⛔ 本体必须写 animation:none 压掉 base 的 pulse（filter:brightness 1.1↔1.4 的呼吸闪烁）。 */
 body.roe.danger .dangercell.on::before{
-  border-color:rgba(255,120,135,.62);
-  background:#2b050e;   /* 纯色 */
-  animation:dPulse .45s steps(1) infinite;
+  border-color:rgba(255,140,152,.72);
+  background:var(--subBg);
+  animation:none;
 }
-/* 告急态：厚度也换成暗红 */
 body.roe.danger .dangercell.on{
-  transform:var(--lift);   /* 抬起改由这里与 .boot 负责，.on 本身是平贴的 */
+  transform:var(--lift);
   --wall:var(--wallRedUp);
+  animation:none;
 }
 /* 裏コード：整块 dAlert 警报闪（文字与底板一起压暗到 .43，不会整块消失）。
    ⛔ .on 那条选择器必须写上，否则会被上面 .danger .dangercell.on 压过去 */

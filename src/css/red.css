@@ -25,7 +25,7 @@ body.roe:is(.beast,.danger):where(:not(.blue)) :is(.inner,.leftbezel,.leftbar){b
 body.roe:is(.beast,.danger):where(:not(.blue)){
   /* ── 配色槽位：只赋值，规则本身在 17 章共用 ───────────────── */
   /* 文字两档：--redTx 主文字 / --redTxDim 亮一档 / --redSh 共用字光 */
-  --redTx:#ff3a4c; --redTxDim:#ff6a76; --redSh:0 0 8px rgba(255,30,50,.75);
+  --redTx:#e8102c; --redTxDim:#ff6a76; --redSh:0 0 8px rgba(255,30,50,.75);
   --txC:var(--redTx); --txSh:var(--redSh);
   --cyan:#ffd6da;
   --tkC:var(--cyan);
@@ -46,11 +46,13 @@ body.roe:is(.beast,.danger):where(:not(.blue)){
   --sepGlow:0 0 6px rgba(255,90,110,.65);
   --bkFill:#ff8a96;
   /* 斜纹：只换第一色，第二色沿用 ROE 的 transparent */
-  --zl:#ff3a4c;
-  /* 按钮底色（规则在 18 章）：红滤镜下 .mode.active 与 .powerbox 本来就同一条渐变 */
-  --btnOnBg:linear-gradient(168deg,rgba(255,86,98,.9),rgba(198,22,40,.9));
+  --zl:#e8102c;
+  /* 按钮底色（规则在 18 章）：纯红系，取自参考 GIF 实测像素。
+     抬起 #b2011e；未抬起 #700a11（参考帧「跑马灯最暗」实测底板，跑马灯照亮时到 #c01016）。G/B 压到极低才不发粉。
+     红滤镜（danger 非 beast）另有一套暗底亮字，见下方 danger 专属段。 */
+  --btnOnBg:#b2011e;
   --powerOnBg:var(--btnOnBg);
-  --btnOffBg:linear-gradient(180deg,rgba(210,44,64,.55),rgba(132,18,38,.62));
+  --btnOffBg:#700a11;
   /* 提示条 */
   --hintC:#ff9aa4;
   --hintGlow:0 0 8px rgba(255,60,80,.5);
@@ -150,22 +152,52 @@ body.roe.danger.zero:not(.clk):where(:not(.blue)) .mode.inactive{
   text-shadow:var(--redInkGlow);
 }
 
-/* ── 磨砂亚克力：字光三层弥散，底板透光、边框柔化 ───────────────── */
+/* ── 磨砂亚克力：字光三层弥散，底板透光、边框柔化 ─────────────────
+   ⛔ 这条不能带 !important：danger 段与 19a 段的状态专属 text-shadow 权重更高（(0,6,1)/(0,5,1) > 本条 (0,4,1)），
+     加了 !important 会把它们整条压掉，未抬起的字就只剩这层 34px 外晕，看着发糊。 */
 body.roe:is(.beast,.danger):where(:not(.blue)) :is(.mode .jp,.mode .en,.powerbox .jp,.powerbox .en,.cell .txt,.subbox .jp,.subbox .en1,.subbox .en2),
 body.roe:is(.beast,.danger):where(:not(.blue)) .dstk{
-  text-shadow:0 0 4px rgba(255,70,90,.32),0 0 14px rgba(255,40,60,.22),0 0 34px rgba(255,20,40,.1)!important;
+  text-shadow:0 0 4px rgba(255,70,90,.32),0 0 14px rgba(255,40,60,.22),0 0 34px rgba(255,20,40,.1);
 }
 body.roe:is(.beast,.danger):where(:not(.blue)) .box{
   -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
 }
 body.roe:is(.beast,.danger):where(:not(.blue)) .mode.active,
 body.roe:is(.beast,.danger):where(:not(.blue)) .powerbox:not(.off){
-  --btnOnBg:linear-gradient(168deg,rgba(255,110,125,.55),rgba(210,40,60,.62));
   border-color:rgba(255,170,180,.35);
 }
 body.roe:is(.beast,.danger):where(:not(.blue)) .mode.inactive{
-  --btnOffBg:linear-gradient(180deg,rgba(220,60,80,.35),rgba(140,25,45,.42));
   border-color:rgba(255,140,150,.28);
+}
+
+/* ── 红滤镜（告急，非獣化）专属按钮配色：暗底亮字 ──────────────
+   取自参考截图实测像素：内部底板 #671615 / 文字 #c43232、主電源底板 #8a2525 / 文字 #c14545、
+   外部底板 #792323 / 文字 #972d2e。与獣化的「纯红整块照亮」不同，二者不统一。
+   ⚠️ 文字色要命中 .jp/.en：容器 color 压不过上面 19 章的 color:var(--txC)。
+   ⛔ 抬起 / 主電源的字光只留 3px + 9px 两层：外晕一旦放到 20px 以上，笔画会被染成一片红雾。
+   ⛔ 未抬起一律 text-shadow:none：底板 #671615 与文字 #972d2e 只差一档，任何外晕都会糊成一片。 */
+body.roe.danger:not(.beast):where(:not(.blue)) .mode.active{
+  --btnOnBg:#7a1f1f;
+  /* 斑马条跟抬起文字同一档红；沿用 19 章的 #e8102c 会比文字亮一档 */
+  --zl:#c43232;
+}
+body.roe.danger:not(.beast):where(:not(.blue)) .powerbox:not(.off){
+  --powerOnBg:#8a2525;
+}
+body.roe.danger:not(.beast):where(:not(.blue)) .mode.inactive{
+  --btnOffBg:#671615;
+}
+body.roe.danger:not(.beast):where(:not(.blue)) .mode.active :is(.jp,.en){
+  color:#c43232;
+  text-shadow:0 0 3px rgba(255,80,80,.3),0 0 9px rgba(255,40,40,.14);
+}
+body.roe.danger:not(.beast):where(:not(.blue)) .powerbox:not(.off) :is(.jp,.en){
+  color:#c14545;
+  text-shadow:0 0 3px rgba(255,80,80,.3),0 0 9px rgba(255,40,40,.14);
+}
+body.roe.danger:not(.beast):where(:not(.blue)) .mode.inactive :is(.jp,.en){
+  color:#972d2e;
+  text-shadow:none;
 }
 
 /* ═══ 19a 獣化 The Beast · 动效与花屏（body.roe.beast） ═══════
@@ -260,20 +292,29 @@ body.roe.beast .powerbox:not(.off) .gl{display:block}
 body.roe.beast .mode.inactive .gl{opacity:.6}
 .gl i{position:absolute;display:block;opacity:0;pointer-events:none}
 /* 亮度层：整块板的亮度档位硬切（选中的那块≈稳定偏亮 / 主電源≈偶尔掉一档 / 未选中的那块≈频繁起伏） */
-.glv{position:absolute;inset:0;pointer-events:none;display:none;z-index:3;background:transparent}
+/* 亮度硬切层放在文字「下面」：参考 GIF 里按钮发亮 / 变暗的是底板，字本身的亮度基本不跟着变
+   （主電源字亮度 216 恒定而底色 108~180 跳变，二者对比度相关 −0.97）。
+   z-index:-1 落在按钮自己的层叠上下文里：盖在按钮底色之上、文字 / 斑马条之下 */
+.glv{position:absolute;inset:0;pointer-events:none;display:none;z-index:-1;background:transparent}
+body.roe.beast :is(.mode,.powerbox){isolation:isolate}
 body.roe.beast .mode:not(.dead) .glv,
 body.roe.beast .powerbox:not(.off) .glv{display:block}
 
-/* A/B V5：三色重排（抬起 / 没抬起 / 闪亮最亮），沿用原版 glv 时间档 */
+/* A/B V5：三色重排（抬起 / 没抬起 / 闪亮最亮），沿用原版 glv 时间档。
+   底色已在 19 章按参考 GIF 实测取纯红，这里只钉边框 */
 body.roe.beast:where(:not(.blue)) .mode.active,
 body.roe.beast:where(:not(.blue)) .powerbox:not(.off){
-  --btnOnBg:rgb(186,11,20);
-  --powerOnBg:var(--btnOnBg);
   border-color:rgba(255,140,152,.72);
 }
 body.roe.beast:where(:not(.blue)) .mode.inactive{
-  --btnOffBg:rgb(93,7,11);
   border-color:rgba(255,140,152,.42);
+}
+/* 未抬起：底板 #700a11、文字 #920d15 —— 参考帧实测（跑马灯最暗一档），
+   文字只比底板亮 R+34，边缘锐利无外晕；跑马灯照亮时底板到 #c01016、文字到 #d21217。
+   ⛔ 这里不能留三层弥散字光：参考帧里未抬起的字是硬边，晕开就糊。 */
+body.roe.beast:where(:not(.blue)) .mode.inactive :is(.jp,.en){
+  color:#920d15;
+  text-shadow:none;
 }
 
 /* 獣化归零：DANGER 复用 ROE 归零内部的抬起红板，本体与文字都不再闪、不再抖 */
@@ -308,3 +349,20 @@ body.roe.danger:where(:not(.blue)) .powerbox:not(.off){
   --wall:2px 3px 0 0 rgba(150,30,48,.82),
          3px 5px 0 -1px rgba(88,12,24,.7);
 }
+
+/* ── 獣化：斑马条分层闪烁 ─────────────────────────────────────────
+   从左上角起 4 根红：① 左上角三角 ② 第一条整带 ③ 第二条整带 ④ 右下角三角。
+   ① ② = .zebra 本体，常亮
+   ③ ④ = ::after，同步闪烁，整根出现 / 消失（1 ↔ 0），硬切。
+        节奏取自参考 GIF 实测：周期 5 帧 ≈ 166.7ms（30/40ms 帧交替，5 帧共 160~170ms），
+        一个周期内 亮 亮 灭 亮 灭 = 亮 0~42% · 灭 42~60% · 亮 60~78% · 灭 78~100%
+   不用 zeroB 本身，因为它只降到 .08，这里要整根消失，所以用自己的 zbOnOff。 */
+body.roe.beast .mode .zebra{
+  background:linear-gradient(135deg,var(--zl) 0 14.2857%,transparent 14.2857% 28.5714%,var(--zl) 28.5714% 42.8571%,transparent 42.8571%);
+}
+body.roe.beast .mode .zebra::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 0 57.1428%,var(--zl) 57.1428% 71.4285%,transparent 71.4285% 85.7142%,var(--zl) 85.7142%);
+  animation:zbOnOff .1667s steps(1) infinite;
+}
+@keyframes zbOnOff{0%{opacity:1}42%{opacity:0}60%{opacity:1}78%{opacity:0}100%{opacity:0}}

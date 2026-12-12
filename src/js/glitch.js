@@ -113,14 +113,16 @@
   }
 
   /* ═══ 亮度硬切═══ */
-  const FRAME = 40;          // 一帧毫秒数
+  const FRAME = 33;          // 一帧毫秒数（参考 GIF 为 30~40ms/帧）
+  /* 参考 GIF 实测（相对各自中位亮度）：
+       选中的内部   0.82~1.08，≈9 次/秒，平均停 3.2 帧   —— 稳，小幅抖
+       主電源       0.76~1.11，≈13 次/秒，平均停 2.2 帧
+       未选中的外部 0.57~1.36，≈18 次/秒，平均停 1.6 帧   —— 抖得最狠
+     d<0 → 盖黑（alpha = -d/base），d>0 → 往红通道加亮（加 0.85·d） */
   const LV_PROFILE = {
-    bright:{base:180,levels:[[0,.70],[36,.21],[-36,.07],[-72,.02]],
-            hold:d=>d===0?randInt(3,9):randInt(1,2)},
-    power: {base:180,levels:[[0,.62],[-36,.33],[-72,.05]],
-            hold:d=>d===0?randInt(2,8):(d===-36?randInt(3,6):1)},
-    dim:   {base:108,levels:[[-36,.30],[0,.27],[36,.37],[72,.06]],
-            hold:()=>randInt(1,5)}
+    bright:{base:180,levels:[[0,.30],[20,.20],[-32,.25],[12,.15],[-16,.10]], hold:()=>randInt(2,4)},
+    power: {base:180,levels:[[0,.25],[26,.20],[-43,.20],[10,.15],[-20,.20]], hold:()=>randInt(1,3)},
+    dim:   {base:108,levels:[[-46,.20],[-30,.20],[0,.20],[30,.20],[56,.20]], hold:()=>randInt(1,2)}
   };
   function lvProfile(s){ return s.isPower?LV_PROFILE.power:(weak(s)?LV_PROFILE.dim:LV_PROFILE.bright); }
   function wpick(levels){ let r=Math.random(); for(const [v,w] of levels){ if((r-=w)<0) return v; } return levels[0][0]; }
@@ -129,9 +131,8 @@
     if(!d){ el.style.background='transparent'; el.style.mixBlendMode='normal'; return; }
     if(d>0){
       el.style.mixBlendMode='plus-lighter';
-      el.style.background = s.box.classList.contains('mode')
-        ? 'rgb(7,6,3)'
-        : 'rgb('+Math.round(d)+','+Math.round(d*.12)+','+Math.round(d*.18)+')';
+      /* 只往红通道加亮：之前 .mode 用 rgb(7,6,3)，几乎没有提亮，还带一点偏黄的暖色 */
+      el.style.background = 'rgb('+Math.round(d*.85)+','+Math.round(d*.08)+','+Math.round(d*.12)+')';
     }
     else   { el.style.mixBlendMode='normal';       el.style.background='rgba(0,0,0,'+Math.min(.8,-d/base).toFixed(2)+')'; }
   }
@@ -142,7 +143,67 @@
     s.lvTimer=setTimeout(()=>{
       if(glitchOn){ if(!document.hidden) lvLoop(s); else s.lvTimer=setTimeout(()=>lvLoop(s),300); }
       else { s.lvTimer=0; lvApply(s,0,1); }
-    }, pf.hold(d)*FRAME);
+    }, pf.hold(d)*FRAME - 8);   // 减去定时器的固有延迟，让实际间隔贴近 1 帧 = 33ms
+  }
+
+
+  /* ═══ 跑马灯：整块明暗在 内部 / 主電源 / 外部 之间一站一站地跳 ═══
+     参考 GIF 实测（45 帧）：
+       · 有亮块的帧占 67%；一站停留平均 4.3 帧（1~8），站与站之间空 ≈2 帧
+       · 停留期间同一块保持全亮，字跟着底板一起亮
+       · 22% 的帧是相邻两个按钮同时亮（主電源+外部、内部+主電源）
+     ⛔ 提亮层直接挂在按钮上、不放进 .gl：.gl 对未抬起那块是 opacity:.6，
+       低于 1 的 opacity 会把 .gl 变成隔离组，组内 plus-lighter 只能跟透明底混合，
+       提亮层就失效。未抬起那块的提亮量按参考帧实测单独给（底板 R 128 → 192）。 */
+  let chaseTimer = 0, hot = [];
+  glitches.forEach(s=>{
+    const e = document.createElement('i');
+    e.style.cssText = 'position:absolute;inset:0;display:none;pointer-events:none;z-index:5;mix-blend-mode:plus-lighter';
+    s.box.appendChild(e);
+    s.sw = { glow:e };
+  });
+  function chaseable(s){ return s.isPower ? !s.box.classList.contains('off') : !s.box.classList.contains('dead'); }
+  function sweepHide(){
+    hot.forEach(s=>{
+      s.sw.glow.style.display = 'none';
+      if(s.busy <= 0) s.box.style.zIndex = '';
+    });
+    hot = [];
+  }
+  function sweepShow(idx){
+    const s = glitches[idx];
+    if(!chaseable(s)) return;
+    const st = s.sw.glow.style;
+    /* 主電源 / 抬起档沿用原值；未抬起档按参考帧实测给纯红加亮：
+       底板 #700a11 → #c01016（R+80 / G+6 / B+5），文字 #920d15 → #d21217。 */
+    st.background = s.isPower ? 'rgba(255,78,96,.24)' : weak(s) ? 'rgb(80,6,5)' : 'rgba(255,54,72,.30)';
+    st.opacity = '1';
+    st.display = 'block';
+    s.box.style.zIndex = 30;
+    hot.push(s);
+  }
+  function chaseBurst(){
+    if(!isBeast()) return;
+    let pool = glitches.map((s,i)=>chaseable(s)?i:-1).filter(i=>i>=0);
+    if(!pool.length) return;
+    let idx = pick(pool);
+    let left = randInt(3,6);                         // 一串走几站
+    (function stay(){
+      if(!isBeast()){ sweepHide(); chaseTimer = 0; return; }
+      pool = glitches.map((s,i)=>chaseable(s)?i:-1).filter(i=>i>=0);
+      if(!pool.length){ sweepHide(); chaseTimer = 0; return; }
+      if(pool.indexOf(idx) < 0) idx = pick(pool);
+      sweepHide();
+      sweepShow(idx);
+      const next = (idx + 1) % 3;
+      if(pool.indexOf(next) >= 0 && Math.random() < .22) sweepShow(next);  // 相邻两站同时亮
+      chaseTimer = setTimeout(()=>{
+        sweepHide();
+        if(--left <= 0){ chaseTimer = setTimeout(chaseBurst, randInt(1,3) * FRAME); return; }
+        idx = pool.indexOf(next) >= 0 && Math.random() < .7 ? next : pick(pool);
+        chaseTimer = setTimeout(stay, randInt(0,2) * FRAME);        // 站间空 0~2 帧
+      }, Math.max(1, Math.round(rand(1,7))) * FRAME);                 // 停留 1~7 帧（均值≈4）
+    })();
   }
 
   function isBeast(){ return glitchOn && !document.hidden; }
@@ -154,6 +215,8 @@
   }
   function sync(on){
     glitchOn = !!on;
+    if(on && !chaseTimer) chaseTimer = setTimeout(chaseBurst, rand(200,600));
+    if(!on && chaseTimer){ clearTimeout(chaseTimer); chaseTimer = 0; sweepHide(); }
     glitches.forEach(s=>{
       if(on && !s.timer){ loop(s); setTimeout(()=>{ if(isBeast()) burst(s); },rand(0,250)); }
       if(on && !s.lvTimer) lvLoop(s);

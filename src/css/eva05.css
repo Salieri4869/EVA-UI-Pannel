@@ -127,11 +127,12 @@ body.roe.eva05 .mode.inactive:not(.dead){
 /* 斜纹：形状不变；填充 = 字的透明黄，浅黄白描边（每条带两侧各一根 1px 线）。
    选中 / 未选中都显示，颜色跟着各自的字色（--tf / --ts） */
 body.roe.eva05 .mode .zebra{
-  background:linear-gradient(-45deg,
-    var(--zs) 0 1px,var(--zf) 1px calc(12.5% - 1px),var(--zs) calc(12.5% - 1px) 12.5%,transparent 12.5% 25%,
-    var(--zs) 25% calc(25% + 1px),var(--zf) calc(25% + 1px) calc(37.5% - 1px),var(--zs) calc(37.5% - 1px) 37.5%,transparent 37.5% 50%,
-    var(--zs) 50% calc(50% + 1px),var(--zf) calc(50% + 1px) calc(62.5% - 1px),var(--zs) calc(62.5% - 1px) 62.5%,transparent 62.5% 75%,
-    var(--zs) 75% calc(75% + 1px),var(--zf) calc(75% + 1px) calc(87.5% - 1px),var(--zs) calc(87.5% - 1px) 87.5%,transparent 87.5%);
+  /* 同 base：7 段、从左上角起算，第一根 / 最后一根是角上的三角 */
+  background:linear-gradient(135deg,
+    var(--zs) 0.0000% calc(0.0000% + 1px),var(--zf) calc(0.0000% + 1px) calc(14.2857% - 1px),var(--zs) calc(14.2857% - 1px) 14.2857%,transparent 14.2857% 28.5714%,
+    var(--zs) 28.5714% calc(28.5714% + 1px),var(--zf) calc(28.5714% + 1px) calc(42.8571% - 1px),var(--zs) calc(42.8571% - 1px) 42.8571%,transparent 42.8571% 57.1429%,
+    var(--zs) 57.1429% calc(57.1429% + 1px),var(--zf) calc(57.1429% + 1px) calc(71.4286% - 1px),var(--zs) calc(71.4286% - 1px) 71.4286%,transparent 71.4286% 85.7143%,
+    var(--zs) 85.7143% calc(85.7143% + 1px),var(--zf) calc(85.7143% + 1px) calc(100.0000% - 1px),var(--zs) calc(100.0000% - 1px) 100.0000%);
 }
 body.roe.eva05 .mode.inactive:not(.dead) .zebra{opacity:1}
 
@@ -163,15 +164,16 @@ body.roe.eva05 .dangercell::before{
 body.roe.eva05 .subbox{display:none}   /* EVA05 下不显示 subbox（獣化已关，也不再留可点热区） */
 /* 告急（最后 7 秒 / 归零）：只驱动 DANGER 格，不是整屏变红。规则照抄 ROE 的 .danger 那几条，改挂 .edanger */
 body.roe.eva05.edanger .dangercell .dstk{opacity:1}
+/* ⛔ 不闪：本体 animation:none 压掉 base 的 pulse，底板也停 dPulse；只留抬起 + 纯红底（同獣化，无黑底）。 */
 body.roe.eva05.edanger .dangercell.on{
   color:#ff3a4c;text-shadow:var(--dstkGlow);
   transform:var(--lift);--wall:var(--wallEvaRed);
-  animation:dangerblink .45s steps(1) infinite;
+  animation:none;
 }
 body.roe.eva05.edanger .dangercell.on::before{
-  border-color:rgba(255,120,135,.62);
-  background:#2b050e;
-  animation:dPulse .45s steps(1) infinite;
+  border-color:rgba(255,140,152,.72);
+  background:var(--subBg);
+  animation:none;
 }
 body.roe.eva05.edanger.zero:not(.clk) .dangercell.on{animation:none}
 body.roe.eva05.edanger.zero:not(.clk) .dangercell.on::before{
