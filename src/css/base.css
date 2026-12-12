@@ -319,7 +319,7 @@ body.pw .sep i{opacity:1;transition-delay:var(--d,0ms)}
 }
 .cell .txt{
   position:relative;z-index:2;display:block;
-  font-family:var(--enFont);
+  font-family:var(--enThin);   /* STOP~RACING：Helvetica.ttf 常规体 */
   font-size:21px;line-height:24px;
 }
 .cell .redbar{
