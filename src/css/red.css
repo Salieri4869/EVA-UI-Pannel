@@ -267,11 +267,9 @@ body.roe.beast .mode.inactive .en{
   opacity:1;
 }
 
-/* 獣化下的 DANGER 文字 
-(0,4,1) 压过上一条的 (0,3,1) 靠的是权重，不是位置。 */
+/* 獣化 DANGER 文字：字光沿用 19 章磨砂层，与红滤镜同一档；只关掉滤镜。 */
 body.roe.beast .dangercell .dstk{
   filter:none;
-  text-shadow:var(--dGlow,var(--gOn));
 }
 
 @media (prefers-reduced-motion:reduce){

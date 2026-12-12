@@ -368,7 +368,7 @@ body.roe.beast .dangercell::before{
   animation:dVanish .88s steps(1,end) infinite;
   background:var(--subBg);
   border-color:rgba(255,140,152,.72);
-  box-shadow:var(--wall),0 0 16px rgba(255,30,50,.5);
+  box-shadow:var(--wall);
 }
 
 /* 归零（非獣化）：DANGER 抬起（厚度见下条），本体与 ::before 底板一起停，文字 .dstk 跟着静下来 */
