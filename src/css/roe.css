@@ -398,18 +398,6 @@ body.roe.zero:not(.clk):not(.beast):not(.danger):not(.blue):not(.eva05) .dangerc
   text-shadow:0 0 9px rgba(255,60,80,.5),0 0 24px rgba(255,40,60,.3);
 }
 
-@keyframes dPulse{
-  0%,49.9%{
-    background:var(--subBg);
-    border-color:rgba(255,140,152,.72);
-    box-shadow:var(--wall),0 0 16px rgba(255,30,50,.5);
-  }
-  50%,100%{
-    background:#18030a;   /* 纯色 */
-    border-color:rgba(255,120,135,.22);
-    box-shadow:var(--wall);
-  }
-}
 /* 獣化 DANGER dAlert 21 帧 / 880ms 一轮（帧点对齐 GIF 实测）
    · 0–240ms 稳定亮 → 抽搐段 240–560ms → 560–880ms 稳定亮
    · 抽搐段 = 半暗40 亮40 灭80 亮40 灭40 亮40 半暗40；「灭」压到 .43 不是全黑。

@@ -175,10 +175,11 @@ body.roe.dusk.ddanger .dangercell.on{
   animation:dangerblink .45s steps(1) infinite;
 }
 body.roe.dusk.ddanger .dangercell.on .dstk{--txC:#ff3a4c;--tg:255,40,60;text-shadow:var(--dstkGlow)!important}
+/* 告急底板恒红：不用 dPulse（其暗帧 #18030a 是近黑，ROE 不该有黑底），只靠字面 dangerblink 闪 */
 body.roe.dusk.ddanger .dangercell.on::before{
   border-color:rgba(255,120,135,.62);
-  background:#5a0814;
-  animation:dPulse .45s steps(1) infinite;
+  background:var(--subBg);
+  animation:none;
 }
 body.roe.dusk.ddanger.zero:not(.clk) .dangercell.on{animation:none}
 body.roe.dusk.ddanger.zero:not(.clk) .dangercell.on::before{
@@ -194,7 +195,7 @@ body.roe.dusk.cdrun:not(.zero) :is(.cell[data-bar="3"] .redbar){
   animation:atRacing 1s steps(1,end) infinite;
 }
 body.roe.dusk.cdrun:not(.zero) .dangercell{
-  --wall:var(--wallUp);
+  --wall:var(--wallRedUp);
   animation:atDanger 1s steps(1,end) infinite;
 }
 body.roe.dusk.cdrun:not(.zero) .dangercell .dstk{
@@ -213,7 +214,7 @@ body.roe.dusk.cdrun:not(.zero) .dangercell .dstk{
   0%,49.99% {opacity:0}
   50%,100%  {opacity:1}
 }
-/* DANGER 抬起那半带才上侧壁厚度，落下半完全平；侧壁沿用 dusk 的洋红档，不用黑红 --wallRedUp */
+/* DANGER 抬起那半带才上侧壁厚度，落下半完全平；侧壁与红滤镜 DANGER 一致，用 --wallRedUp（深红 rgb(88,10,26) 档） */
 body.roe.dusk.cdrun:not(.zero) .dangercell::before{
   animation:atDangerWall 1s steps(1,end) infinite;
 }
