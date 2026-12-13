@@ -58,7 +58,7 @@ body.roe[data-skin="roe-blue"] :is(.mode .jp,.mode .en,.powerbox .jp,.powerbox .
 }
 
 /* 数码管：蓝黑半透明（予備本来就有 resvFade 明灭）。发光 / 点色走 --cd* 槽位（17 章） */
-body.roe[data-skin="roe-blue"] :is(.seg,.segwrap.live .cd .seg){fill:#2326d8;stroke:rgba(130,155,255,.4)}
+body.roe[data-skin="roe-blue"] :is(.seg,.segwrap.live .cd .seg){fill:#2326d8;stroke:var(--segStroke,rgba(130,155,255,.4))}
 body.roe[data-skin="roe-blue"] .dot{background:#2a30e8}
 
 /* 按钮：当前选中的（予備 / 内部）最亮；其余压暗一档 */
@@ -91,9 +91,10 @@ body.roe[data-skin="roe-blue"] .cell .redbar::before{background:var(--blueTx)}
    不挂 [data-skin="roe-blue"]。所有效果只改变量，由 17 / 18 章原规则消费：
    --segBloom / --segGlow 管数码管，--boxBlur 管玻璃模糊，
    --modeInactiveC / --modeInactiveSh 管未抬起字色与字光，
-   --zebraInactiveOpacity 管斑马条常亮。 */
+   --zebraInactiveOpacity 管斑马条常亮，--segStroke 管段描边（予備清白边）。 */
 body.roe:is([data-skin="roe"],[data-skin="roe-blue"],[data-skin="roe-at-field"]).reserve{
   --resvRed:rgba(236,20,60,.12);
+  --segStroke:none;
   --segBloom:drop-shadow(2px 3px 1px rgba(8,0,30,.72)) drop-shadow(0 0 5px rgba(35,38,216,.55)) drop-shadow(0 0 16px rgba(35,38,216,.3));
   --segGlow:0 0 7px rgba(35,38,216,.75),2px 3px 0 rgba(8,0,30,.75);
 }

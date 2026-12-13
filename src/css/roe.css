@@ -145,11 +145,11 @@ body.roe .gline{background:var(--glineBg);box-shadow:var(--glineSh)}
 body.roe .titlejp,body.roe .titleato{color:var(--titleC);text-shadow:var(--titleSh)}
 body.roe .titleen{color:var(--titleEnC);text-shadow:var(--titleEnSh)}
 
-body.roe .seg{fill:url(#gSegW);stroke:rgba(255,255,255,.45);stroke-width:.6;stroke-linejoin:round}
+body.roe .seg{fill:url(#gSegW);stroke:var(--segStroke,rgba(255,255,255,.45));stroke-width:.6;stroke-linejoin:round}
 body.roe .dot{background:#f4f7ff}
 body.roe .segwrap.live .digit.cd{filter:var(--cdBloom)}
 body.roe .segwrap.live .dot.cd{--segGlow:var(--cdGlow);background:var(--cdDot)}
-body.roe .segwrap.live .cd .seg{fill:url(#gSegR);stroke:rgba(255,150,170,.32)}
+body.roe .segwrap.live .cd .seg{fill:url(#gSegR);stroke:var(--segStroke,rgba(255,150,170,.32))}
 body.roe.zero:not(.clk) .titlejp,
 body.roe.zero:not(.clk) .titleen,
 body.roe.zero:not(.clk) .titleato{animation:none}

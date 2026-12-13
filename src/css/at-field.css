@@ -101,7 +101,7 @@ body.roe[data-skin="roe-at-field"] .segwrap .digit[data-g="2"]{--gc:184,56,110}
 body.roe[data-skin="roe-at-field"] .segwrap .digit[data-g="3"]{--gc:190,44,88}
 body.roe[data-skin="roe-at-field"] .segwrap .digit[data-g="4"]{--gc:196,34,66}
 body.roe[data-skin="roe-at-field"] .segwrap .digit[data-g="5"]{--gc:214,21,46}
-body.roe[data-skin="roe-at-field"] .segwrap .digit[data-g] .seg{fill:var(--atFieldFill);stroke:rgba(255,206,230,.4);stroke-width:.8;stroke-linejoin:round}
+body.roe[data-skin="roe-at-field"] .segwrap .digit[data-g] .seg{fill:var(--atFieldFill);stroke:var(--segStroke,rgba(255,206,230,.4));stroke-width:.8;stroke-linejoin:round}
 /* 逐位着色必须在 digit 上算，不能塞进 body 的 --segBloom（var 在 body 解析会丢 --gc）。
    予備时让这条退场，交回 base 的 .digit{filter:var(--segBloom)} 消费 20b 章的蓝色变量。 */
 body.roe[data-skin="roe-at-field"]:not(.reserve) .segwrap .digit[data-g]{
