@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./css/red.css">
   <link rel="stylesheet" href="./css/blue.css">
   <link rel="stylesheet" href="./css/eva05.css">
-  <link rel="stylesheet" href="./css/dusk.css">
+  <link rel="stylesheet" href="./css/at-field.css">
 </head>
 <body>
 
@@ -52,7 +52,7 @@
   <div class="charge alt"></div>
   <div class="charge red"></div>
   <div class="charge blue"></div>
-  <div class="charge dusk"></div>
+  <div class="charge at-field"></div>
   <div class="charge eva05"></div>
   <div class="leftbezel"></div>
   <div class="leftbar"></div>
@@ -334,7 +334,7 @@
 'use strict';
 
 /* ═══ 行为层 ═══════════════════════════════════════════════════
-   状态只写 mode / viewMode / roe / beast / isDanger / duskOpt，
+   状态只写 mode / viewMode / roe / beast / isDanger / atFieldOpt，
    覆盖项：barOverride / blueOpt / debugForce（控制台锁）/ ruleForce（规则触发）。
    render() → syncBody() 算成 body 类，CSS 只看类：
    roe 配色 · beast 獣化 · pw 通电 · clk 时钟 · zero 归零 · danger 最后 7 秒 · reserve 予備 · blue 蓝滤镜
@@ -576,7 +576,7 @@ let viewMode = VIEW_COUNTDOWN;
 let roe     = false;
 let eva05   = false;   /* ROE EVA05 = roe 的变体（roe 与 eva05 同时为 true）：无獣化 / 予備 / 蓝滤镜 / 整屏红色告急 */
 let beast   = false;
-let duskOpt = false;   /* G 滤镜（紫→红渐变）：只在 ROE 非獣化 / 非 EVA05 下成立，离开该范围自动关 */
+let atFieldOpt = false;   /* G 滤镜（紫→红渐变）：只在 ROE 非獣化 / 非 EVA05 下成立，离开该范围自动关 */
 
 /* 功能条：null = 跟模式推导（内部→RACING / 外部→NORMAL / 归零→STOP）；手动点过就记住，模式一变即清空 */
 let barOverride = null;
@@ -588,8 +588,8 @@ let isRunning   = false;
 let isFrozen    = false;
 let racingLive  = false;   /* RACING 红条：定格结束后才进入闪烁循环 */
 const debugForce = { danger:null, blue:null };   /* 控制台锁定项：null = 交回状态机，true/false = 强制开/关 */
-const ruleForce = { danger:false, blue:false, dusk:false, beast:false };  /* 规则触发的当前效果；每次触发整体替换，不占用控制台锁 */
-function clearRuleForce(){ ruleForce.danger = ruleForce.blue = ruleForce.dusk = ruleForce.beast = false; }
+const ruleForce = { danger:false, dangerAxis:null, blue:false, atField:false, beast:false, axis:null };  /* 规则触发的当前效果；每次触发整体替换，不占用控制台锁 */
+function clearRuleForce(){ ruleForce.danger = ruleForce.blue = ruleForce.atField = ruleForce.beast = false; ruleForce.dangerAxis = null; ruleForce.axis = null; }
 
 let countdownRaf = 0;
 let scrambleRaf  = 0;
@@ -629,17 +629,18 @@ function syncBootLook(ms){
 }
 
 /* 规则动作作为独立层生效：每次触发整体替换，可由后续规则或手动操作覆盖 */
-function applyActions(hits){
+function applyActions(hits, axis){
   if (!hits || !hits.length) return;
   clearRuleForce();
+  ruleForce.axis = axis || null;   /* 本批规则的来源轴，供作用域判断 */
   for (const act of hits){
-    if (act.danger) ruleForce.danger = true;
+    if (act.danger){ ruleForce.danger = true; ruleForce.dangerAxis = axis || null; }
     if (act.blue)   ruleForce.blue   = true;
-    if (act.dusk)   ruleForce.dusk   = true;
+    if (act.atField)   ruleForce.atField   = true;
     if (act.beast)  ruleForce.beast  = true;
   }
   if (debugForce.danger === null) isDanger = realDanger();
-  beast = ruleForce.beast && roe && isPowered() && !eva05;
+  beast = ruleForce.beast && ruleAxisActive() && roe && isPowered() && !eva05;
   render();
 }
 
@@ -650,7 +651,7 @@ function tick(now){
   drawCountdown(remainingMs);
   syncBootLook(remainingMs);
   setDanger(realDanger());
-  applyActions(window.EVA_CFG.checkRules('countdown', remainingMs));
+  applyActions(window.EVA_CFG.checkRules('countdown', remainingMs), 'countdown');
   if (remainingMs === 0){ triggerZero(); return; }
   countdownRaf = requestAnimationFrame(tick);
 }
@@ -775,7 +776,7 @@ function startClock(){
     if (viewMode === VIEW_COUNTDOWN) return;
     drawClock(viewMode === VIEW_CLOCK_12);
     const now = new Date();
-    applyActions(window.EVA_CFG.checkRules('clock', now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60));
+    applyActions(window.EVA_CFG.checkRules('clock', now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60), 'clock');
     clockTimeout = setTimeout(step, 1000 - (Date.now() % 1000) + 10);
   };
   step();
@@ -801,15 +802,71 @@ function blueScope(){
 /* G 滤镜（紫→红渐变）：ROE、非獣化、非 EVA05 时才允许；开着时优先于蓝滤镜 */
 /* 内置铁律：倒计时运行中进入最后 7 秒（非时钟态），红必须显示、滤镜让位；控制台锁仍优先 */
 function ironDanger(){ return isRunning && !isClockMode() && remainingMs <= DANGER_AT_MS; }
-function duskScope(){ return roe && !beast && !eva05; }
-function duskActive(){ return (duskOpt || ruleForce.dusk) && duskScope() && !ironDanger(); }
+function atFieldScope(){ return roe && !beast && !eva05; }
+function atFieldActive(){ return (atFieldOpt || (ruleForce.atField && ruleAxisActive())) && atFieldScope() && !ironDanger(); }
 
 function blueActive(){
-  if (duskActive()) return false;
+  if (atFieldActive()) return false;
   if (debugForce.blue !== null) return debugForce.blue;
-  if (ruleForce.blue && roe && !beast && !eva05 && !ironDanger()) return true;   /* 规则予备：让位给内置告急 */
+  if (ruleForce.blue && ruleAxisActive() && roe && !beast && !eva05 && !ironDanger()) return true;   /* 规则予备：让位给内置告急 */
   const k = blueScope();
   return !!k && blueOpt[k] && !(k === 'reserve' && isDanger && !isClockMode());
+}
+
+/* ══ 单值裁决层（改造版）══════════════════════════════════════
+   resolve() 是皮肤与 DANGER 相位的唯一裁决点。
+   皮肤维 → data-skin 单值；DANGER 抬起/动效 → data-lift / data-motion 单值。
+   告急(alarm) 是状态输入，不当滤镜源：怎样影响皮肤由这里一处决定。
+   状态维（clk/zero/reserve/cdrun/pw/off）仍是独立 class，正交叠加。
+   ─────────────────────────────────────────────────────────── */
+function resolveSkin(){
+  const isClock = isClockMode();
+  const blue = blueActive(), atField = atFieldActive();
+  const forcedDanger = debugForce.danger === true || ruleDangerActive();
+  const fullRed = isDanger && (!isClock || forcedDanger) && !blue && !eva05 && !atField;
+  if (!roe) return fullRed ? 'eoe-danger' : 'eoe';
+  if (eva05) return 'roe-e05';
+  if (atField) return 'roe-at-field';
+  if (blue) return 'roe-blue';
+  if (beast) return 'roe-beast';
+  if (fullRed) return 'roe-danger';
+  return 'roe';
+}
+/* DANGER 相位：抬起(lift) 与 动效(motion) 正交，各取单值。
+   pop=开机瞬闪一次；flat/up 描述静态位置；motion 描述周期动画。 */
+function resolveDanger(){
+  const isClock = isClockMode();
+  const blue = blueActive(), atField = atFieldActive();
+  const forcedDanger = debugForce.danger === true || ruleDangerActive();
+  const fullRed = isDanger && (!isClock || forcedDanger) && !blue && !eva05 && !atField;
+  const atDanger = isDanger && !isClock && atField;
+  const edanger = isDanger && eva05 && (!isClock || forcedDanger);
+  const zeroLive = mode === MODE_ZERO && !isClock;
+  let lift = 'flat', motion = 'none';
+  if (!roe){
+    motion = fullRed ? 'blink' : (zeroLive ? 'zero' : (isRunning && !isClock && !blue ? 'pulse' : 'none'));
+  } else if (eva05){
+    lift = 'up';
+  } else if (atField){
+    lift = 'up';
+    motion = atDanger ? 'blink' : (racingLive && !zeroLive && !atField ? 'none' : (racingLive && !zeroLive ? 'at' : 'none'));
+  } else if (beast){
+    lift = 'up'; motion = 'alert';
+  } else if (blue){
+    lift = 'flat';
+  } else if (fullRed || zeroLive || (mode === MODE_INTERNAL && !isClock)){
+    lift = 'up';
+  }
+  if (edanger) motion = 'none';
+  return {lift, motion};
+}
+function resolve(){
+  const b = document.body;
+  b.dataset.skin = resolveSkin();
+  const d = resolveDanger();
+  b.dataset.lift = d.lift;
+  b.dataset.motion = d.motion;
+  b.dataset.alarm = (isDanger && !isClockMode()) ? '1' : '0';
 }
 
 /* body 上的类：全部由当前状态算出，无缓存。render() 与 setDanger()（跨 7 秒线）都只调它 */
@@ -817,7 +874,7 @@ function syncBody(){
   const cls = document.body.classList;
   const isClock = isClockMode();
   const blue = blueActive();
-  const dusk = duskActive();
+  const atField = atFieldActive();
   cls.toggle('roe', roe);
   cls.toggle('eva05', eva05);
   cls.toggle('beast', beast);
@@ -828,20 +885,36 @@ function syncBody(){
   cls.toggle('zero', mode === MODE_ZERO);
   cls.toggle('reserve', mode === MODE_RESERVE);
   cls.toggle('blue', blue);
-  cls.toggle('dusk', dusk);
-  /* 规则/控制台强制的红在时钟态也显示；倒计时自然告急仍只在非时钟态 */
-  const forcedDanger = debugForce.danger === true || ruleForce.danger;
-  cls.toggle('danger', isDanger && (!isClock || forcedDanger) && !blue && !eva05 && !dusk);
-  cls.toggle('ddanger', isDanger && !isClock && dusk);   /* G 滤镜：与 EVA05 同理，只让 DANGER 格弹出，不整屏变红 */
+  cls.toggle('atField', atField);
+  /* 内部剩余触发的红只在「内部 + 倒计时」生效；现在时刻触发的红维持原行为 */
+  const forcedDanger = debugForce.danger === true || ruleDangerActive();
+  cls.toggle('danger', isDanger && (!isClock || forcedDanger) && !blue && !eva05 && !atField);
+  cls.toggle('atDanger', isDanger && !isClock && atField);   /* G 滤镜：与 EVA05 同理，只让 DANGER 格弹出，不整屏变红 */
   cls.toggle('edanger', isDanger && eva05 && (!isClock || forcedDanger));   /* EVA05：只让 DANGER 格弹出，不整屏变红 */
   document.body.dataset.mode = isInternal() ? 'internal' : 'external';
+  resolve();
 }
 
-/* 告急的真实值（不含控制台强制）：倒计时剩余时间 + 规则触发的红（规则红可持续到下次触发或复位） */
-function realDanger(){ return (isRunning && remainingMs <= DANGER_AT_MS) || ruleForce.danger; }
+/* 规则红当前是否在作用域内：内部剩余轴只在内部倒计时的样式生效，切外部 / 切时钟视图即失效；
+   现在时刻轴的红维持原行为。ruleForce 标志本身保留，切回内部倒计时自动恢复。 */
+function ruleDangerActive(){
+  if (!ruleForce.danger) return false;
+  if (ruleForce.dangerAxis === 'countdown') return isInternal() && !isClockMode();
+  return true;
+}
+/* 规则滤镜（蓝/A.T/獣化）当前是否在作用域内，判据与规则红一致：
+   内部剩余轴只在「内部 + 倒计时」生效，切外部 / 时钟视图即失效；
+   现在时刻轴维持原行为。标志本身保留，切回内部倒计时自动恢复。 */
+function ruleAxisActive(){
+  if (ruleForce.axis === 'countdown') return isInternal() && !isClockMode();
+  return true;
+}
+
+/* 告急的真实值（不含控制台强制）：倒计时剩余时间 + 作用域内的规则红 */
+function realDanger(){ return (isRunning && remainingMs <= DANGER_AT_MS) || ruleDangerActive(); }
 
 function setDanger(on){
-  if (debugForce.danger !== null || ruleForce.danger) return;  /* 控制台锁 / 规则红期间状态机不覆盖 */
+  if (debugForce.danger !== null || ruleDangerActive()) return;  /* 控制台锁 / 生效中的规则红期间状态机不覆盖 */
   if (isDanger === on) return;
   isDanger = on;
   syncBody();
@@ -876,7 +949,7 @@ function render(){
   const zero = mode === MODE_ZERO;
 
   if (!roe || !powered || eva05){ beast = false; ruleForce.beast = false; }  /* 归一：獣化只在通电的 ROE 下成立 */
-  if (!duskScope()){ duskOpt = false; ruleForce.dusk = false; }              /* 归一：G 滤镜离开 ROE 非獣化范围即关闭 */
+  /* A.T 标志不在此清：獣化/离开范围时 atFieldScope() 让 atFieldActive() 自然抑制，标志保留，切回自动恢复。 */
   syncBody();
   applySegShape(roe);   /* EVA05 的段形同 ROE */
   ui.themeTag.textContent = eva05 ? 'EVA-05' : (roe ? 'ROE' : 'EOE');
@@ -1137,7 +1210,7 @@ window.EVA = {
     if ('eva05' in p) eva05 = !!p.eva05;
     if (eva05) roe = true;
     if ('beast' in p) beast = !!p.beast;
-    if ('dusk' in p) duskOpt = !!p.dusk;
+    if ('atField' in p) atFieldOpt = !!p.atField;
     if ('danger' in p){
       const release = p.danger === null && debugForce.danger !== null;
       debugForce.danger = p.danger === null ? null : !!p.danger;
@@ -1148,14 +1221,14 @@ window.EVA = {
     applyMode();
   },
   state(){
-    return { mode:MODE_NAME[mode], viewMode, roe, eva05, beast, danger:isDanger, blue:blueActive(), dusk:duskActive() };
+    return { mode:MODE_NAME[mode], viewMode, roe, eva05, beast, danger:isDanger, blue:blueActive(), atField:atFieldActive() };
   },
   reset(){
     window.EVA_CFG.resetAll();
     clearRuleForce();
     debugForce.danger = debugForce.blue = null;
     viewMode = VIEW_COUNTDOWN;
-    roe = eva05 = beast = duskOpt = false; isDanger = false;
+    roe = eva05 = beast = atFieldOpt = false; isDanger = false;
     blueOpt.reserve = true; blueOpt.zero = false;
     applyMode(MODE_OFF);
   }
@@ -1171,16 +1244,16 @@ window.EVA_CFG.mount({
     if (mode === MODE_ZERO && !isClockMode()){ remainingMs = 0; drawCountdown(0); }
     render();
   },
-  getFilters: () => ({ blue:blueActive(), dusk:duskActive(), blueScope:!!blueScope(), duskScope:duskScope() }),
+  getFilters: () => ({ blue:blueActive(), atField:atFieldActive(), blueScope:!!blueScope(), atFieldScope:atFieldScope() }),
   onFilter: name => {
-    if (name === 'dusk'){
-      if (duskScope()){
-        const wasOn = duskActive();
-        ruleForce.dusk = false; ruleForce.danger = false; isDanger = realDanger();
-        duskOpt = !wasOn; render();
+    if (name === 'atField'){
+      if (atFieldScope()){
+        const wasOn = atFieldActive();
+        ruleForce.atField = false; ruleForce.danger = false; isDanger = realDanger();
+        atFieldOpt = !wasOn; render();
       }
     } else if (name === 'blue'){
-      if (!duskActive()){
+      if (!atFieldActive()){
         const k = blueScope();
         if (k){
           const wasOn = blueActive();

@@ -8,7 +8,7 @@
   const ACTIONS = [
     { key:'danger', label:'红' },
     { key:'blue',   label:'予备' },
-    { key:'dusk',   label:'AT' },
+    { key:'atField',   label:'AT' },
     { key:'beast',  label:'獣化' }
   ];
 
@@ -28,7 +28,7 @@
       act: {
         danger: !!r.act.danger,
         blue:   !!r.act.blue,
-        dusk:   !!r.act.dusk,
+        atField:   !!r.act.atField,
         beast:  !!r.act.beast
       }
     };
@@ -323,14 +323,14 @@
     if (!panelEl) return;
     const s = typeof hooks.getFilters === 'function' ? hooks.getFilters() : {};
     const blueBtn = panelEl.querySelector('.cfg-filter-blue');
-    const duskBtn = panelEl.querySelector('.cfg-filter-dusk');
+    const atFieldBtn = panelEl.querySelector('.cfg-filter-atField');
     if (blueBtn){
       blueBtn.setAttribute('aria-pressed', s.blue ? 'true' : 'false');
       blueBtn.disabled = !s.blueScope;
     }
-    if (duskBtn){
-      duskBtn.setAttribute('aria-pressed', s.dusk ? 'true' : 'false');
-      duskBtn.disabled = !s.duskScope;
+    if (atFieldBtn){
+      atFieldBtn.setAttribute('aria-pressed', s.atField ? 'true' : 'false');
+      atFieldBtn.disabled = !s.atFieldScope;
     }
   }
 
@@ -376,7 +376,7 @@
         '<button class="cfg-side-right" type="button" aria-pressed="false">右</button></div>' +
       '<div class="cfg-sec"><h3>滤镜</h3>' +
         '<button class="cfg-filter cfg-filter-blue" type="button" aria-pressed="false">予备滤镜</button> ' +
-        '<button class="cfg-filter cfg-filter-dusk" type="button" aria-pressed="false">A.T Field 滤镜</button></div>' +
+        '<button class="cfg-filter cfg-filter-atField" type="button" aria-pressed="false">A.T Field 滤镜</button></div>' +
       '<div class="cfg-sec cfg-hint">TAB：打开 / 关闭本配置（手机从侧边边缘向内滑打开）· 「主電源供給システム」断电重启 · 「内部 / 外部」切换供电模式 ·「活動限界まで」左侧小方块 [倒计时 / 24H / 12H ]时钟 · 左下角斜槽：EOE → ROE → ROE EVA-05 配色 · 獣化（Esc 退出）</div>';
     document.body.appendChild(panelEl);
     applySide();
@@ -451,7 +451,7 @@
     panelEl.querySelectorAll('.cfg-filter').forEach(btn => {
       btn.addEventListener('click', () => {
         if (typeof hooks.onFilter === 'function')
-          hooks.onFilter(btn.classList.contains('cfg-filter-blue') ? 'blue' : 'dusk');
+          hooks.onFilter(btn.classList.contains('cfg-filter-blue') ? 'blue' : 'atField');
         syncFilters();
       });
     });

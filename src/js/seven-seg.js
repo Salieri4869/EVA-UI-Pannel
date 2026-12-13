@@ -118,7 +118,7 @@ function buildSegGeometryROE(width, height, thickness, gapBase){
 
 /* 参考图数码管实测：整块一条 45° 对角渐变（残差 1.7°），左上 291° 紫 → 右下 352° 红；
    t = 0.651·u + 0.349·v（u、v 为 segwrap 内归一化坐标）。红只集中在最后一位的右下角 */
-const DUSK_DIGIT_STOPS = [[0,'#8d5298'],[.1,'#965199'],[.2,'#994c92'],[.3,'#9d4689'],[.4,'#a4407f'],
+const AT_FIELD_DIGIT_STOPS = [[0,'#8d5298'],[.1,'#965199'],[.2,'#994c92'],[.3,'#9d4689'],[.4,'#a4407f'],
   [.5,'#ac3872'],[.6,'#b43266'],[.7,'#bf2d58'],[.8,'#c0214a'],[.9,'#d01a3a'],[1,'#e8142c']];
 
 function createDigit(spec, extraClass){
@@ -131,22 +131,22 @@ function createDigit(spec, extraClass){
   svg.setAttribute('aria-hidden', 'true');
   svg.style.cssText = `left:${spec.l}px;top:${spec.top}px;width:${spec.w}px;height:${spec.h}px`;
   /* G 滤镜（紫→红）：整块数码管共用一条对角渐变。userSpaceOnUse + 本位偏移，
-     所有位（倒计时 5 位 / 时钟 6 位）在 segwrap 坐标里连成同一条渐变；颜色由 22 章 CSS 通过 --duskFill 取用 */
+     所有位（倒计时 5 位 / 时钟 6 位）在 segwrap 坐标里连成同一条渐变；颜色由 22 章 CSS 通过 --atFieldFill 取用 */
   {
-    const gid = 'duskGd' + (createDigit.n = (createDigit.n || 0) + 1);
+    const gid = 'atFieldGd' + (createDigit.n = (createDigit.n || 0) + 1);
     const defs = document.createElementNS(SVG_NS, 'defs');
     const lg = document.createElementNS(SVG_NS, 'linearGradient');
     lg.setAttribute('id', gid);
     lg.setAttribute('gradientUnits', 'userSpaceOnUse');
     lg.setAttribute('x1', (0 - spec.l).toFixed(1));      lg.setAttribute('y1', (0 - spec.top).toFixed(1));
     lg.setAttribute('x2', (306.8 - spec.l).toFixed(1));  lg.setAttribute('y2', (444 - spec.top).toFixed(1));
-    DUSK_DIGIT_STOPS.forEach(([o, c]) => {
+    AT_FIELD_DIGIT_STOPS.forEach(([o, c]) => {
       const st = document.createElementNS(SVG_NS, 'stop');
       st.setAttribute('offset', o); st.setAttribute('stop-color', c);
       lg.appendChild(st);
     });
     defs.appendChild(lg); svg.appendChild(defs);
-    svg.style.setProperty('--duskFill', `url(#${gid})`);
+    svg.style.setProperty('--atFieldFill', `url(#${gid})`);
   }
 
   const segs = new Array(7);

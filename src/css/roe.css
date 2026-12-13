@@ -117,8 +117,8 @@ body.roe{
   --cdDot:#ff1e3a;   /* 与 .seg 的 gSegR 同一档红 */
 }
 /* #barH 是 <defs> 里的原型，每个 <use> 各复制一份，光晕按实例叠加 */
-body.roe:not(.beast) #barH{filter:var(--tkG)}
-body.roe:not(.beast) .cut{stroke:var(--tkC);filter:var(--tkG)}
+body:where([data-skin="roe"],[data-skin="roe-danger"],[data-skin="roe-blue"],[data-skin="roe-e05"],[data-skin="roe-at-field"]) #barH{filter:var(--tkG)}
+body:where([data-skin="roe"],[data-skin="roe-danger"],[data-skin="roe-blue"],[data-skin="roe-e05"],[data-skin="roe-at-field"]) .cut{stroke:var(--tkC);filter:var(--tkG)}
 /* 断电不亮：.bk 衬底刻度与 .cut 斜槽短切线跟着 .pw 走（这两样在 EOE 里本来就是黑的） */
 body.roe:not(.pw) .bk,
 body.roe:not(.pw) .cut{opacity:0}
@@ -270,11 +270,11 @@ body.roe.beast .subbox:active{
 
 /* 予備/外部 是同一块按钮：ROE 激活时白字白光，红色只给内部与告急（獣化那套红字不动）。
    ⛔ 用 ID 提权才压得过上面 .mode.active 的红字与下面各条的整组改写 */
-body.roe:not(.beast) #modeExternal.active{
+body:where([data-skin="roe"],[data-skin="roe-danger"],[data-skin="roe-blue"],[data-skin="roe-e05"],[data-skin="roe-at-field"]) #modeExternal.active{
   color:#f4f8ff;
   text-shadow:0 0 5px rgba(232,242,255,.5),0 0 24px rgba(184,208,255,.55),0 0 56px rgba(142,176,255,.3);
 }
-body.roe.zero:not(.clk):not(.beast) #modeExternal.active{
+body:where([data-skin="roe"],[data-skin="roe-danger"],[data-skin="roe-blue"],[data-skin="roe-e05"],[data-skin="roe-at-field"]).zero:not(.clk) #modeExternal.active{
   text-shadow:0 0 5px rgba(232,242,255,.5),0 0 18px rgba(184,208,255,.28);
 }
 
@@ -333,7 +333,10 @@ body.roe.danger .dangercell .dstk,
 body.roe.beast .dangercell .dstk{opacity:1}
 /* ⛔ dStkJit 只给獣化：普通 ROE 的开机瞬闪 / 告急 / 归零一律不抖 */
 body.roe.beast .dangercell .dstk{animation:dStkJit .88s steps(1,end) infinite}
-body.roe:not(.danger):not(.beast) .dangercell.on{animation:none}
+body[data-skin="roe"] .dangercell.on,
+body.roe[data-skin="roe-at-field"] .dangercell.on,
+body.roe[data-skin="roe-blue"] .dangercell.on,
+body.roe[data-skin="roe-e05"] .dangercell.on{animation:none}
 
 body.roe.beast .dangercell,
 body.roe.danger .dangercell.on{
@@ -372,27 +375,32 @@ body.roe.beast .dangercell::before{
 }
 
 /* 归零（非獣化）：DANGER 抬起（厚度见下条），本体与 ::before 底板一起停，文字 .dstk 跟着静下来 */
-body.roe.zero:not(.clk):not(.beast) .dangercell,
-body.roe.zero:not(.clk):not(.beast) .dangercell.on,
-body.roe.zero:not(.clk):not(.beast) .dangercell::before{animation:none}
+body[data-skin="roe"].zero:not(.clk) .dangercell,
+body[data-skin="roe"].zero:not(.clk) .dangercell.on,
+body[data-skin="roe"].zero:not(.clk) .dangercell::before{animation:none}
 /* 獣化归零：底板照旧跟方波闪 */
-body.roe.zero:not(.clk).beast .dangercell::before{animation:zeroA .39s steps(1) infinite}
+body.roe[data-skin="roe-beast"].zero:not(.clk) .dangercell::before{animation:zeroA .39s steps(1) infinite}
 /* 抬起状态：硬侧壁厚度 + 位移 var(--lift) */
-body.roe.zero:not(.clk):not(.beast):not(.danger) .dangercell.on{
+body.roe[data-skin="roe"].zero:not(.clk) .dangercell.on,
+body.roe[data-skin="roe-at-field"].zero:not(.clk) .dangercell.on{
   --wall:var(--wallUp);
   transform:var(--lift);
   box-shadow:var(--wall);
 }
 /* 归零红板：ROE 归零 DANGER 用纯色红底；獣化 / 蓝 / EVA05 各有自己的底色 */
-body.roe.zero:not(.clk):not(.beast):not(.blue):not(.eva05) .dangercell::before{
+body.roe[data-skin="roe"].zero:not(.clk) .dangercell::before,
+body.roe[data-skin="roe-danger"].zero:not(.clk) .dangercell::before,
+body.roe[data-skin="roe-at-field"].zero:not(.clk) .dangercell::before{
   background:var(--subBg);
   border-color:rgba(230,140,158,.62);
 }
-body.roe.zero:not(.clk):not(.beast):not(.danger):not(.blue):not(.eva05) .dangercell.on{
+body.roe[data-skin="roe"].zero:not(.clk) .dangercell.on,
+body.roe[data-skin="roe-at-field"].zero:not(.clk) .dangercell.on{
   --wall:var(--wallRedUp);
   box-shadow:var(--wall);
 }
-body.roe.zero:not(.clk):not(.beast):not(.danger):not(.blue):not(.eva05) .dangercell .dstk{
+body.roe[data-skin="roe"].zero:not(.clk) .dangercell .dstk,
+body.roe[data-skin="roe-at-field"].zero:not(.clk) .dangercell .dstk{
   opacity:1;
   color:#ff3a4c;
   text-shadow:0 0 9px rgba(255,60,80,.5),0 0 24px rgba(255,40,60,.3);

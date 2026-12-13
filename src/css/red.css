@@ -2,10 +2,10 @@
    19 Red Skin（body.roe.beast / body.roe.danger）
    ──────────────────────────────────────────────────────────────
    19a 只留獣化独有的动效；本节不写 animation（唯一例外是关掉 pulse 呼吸）。
-   ⛔ 优先级就写在本节选择器里：每条都带 :where(:not(.blue))，蓝滤镜在场即整节失效。
-     :where() 权重为 0，所以加了它特异性不变；别删它改用章节位置来压。
-     新增红滤镜规则照这个格式写，19a 的动效不参与配色优先级、不必带。 */
-body.roe:is(.beast,.danger):where(:not(.blue)){
+   ⛔ 优先级就写在本节选择器里：每条按 data-skin 正向匹配红皮肤，蓝皮在场自然不匹配。
+     皮肤互斥由 resolve 保证单值，CSS 不再用 :not() 排除。
+     新增红滤镜规则照这个格式写。 */
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]){
   --rb3:linear-gradient(180deg,#0a0206 0 48px,transparent 48px) var(--rbStrip),
         linear-gradient(to top right,#ff3a2a 0,#ff1c28 30%,#f01430 50%,#c80c28 68%,#7c0818 85%,#3c0310 100%) var(--rbMain);
 }
@@ -15,14 +15,14 @@ body.roe:is(.beast,.danger):where(:not(.blue)){
 body.beast .fx,body.beast .fxfixed{opacity:1}
 
 /* ── 背景：整屏红滤镜（同一支 --rb3） ─────────────────────── */
-body.beast:where(:not(.blue)) .charge.red,
-body.roe.danger:where(:not(.blue)) .charge.red{opacity:1}
+body.roe[data-skin="roe-beast"] .charge.red,
+body.roe[data-skin="roe-danger"] .charge.red{opacity:1}
 
 /* ── 背景内衬 ─────────────────────────────────────────────── */
-body.roe:is(.beast,.danger):where(:not(.blue)) :is(.inner,.leftbezel,.leftbar){background:#0b0207}
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) :is(.inner,.leftbezel,.leftbar){background:#0b0207}
 
 /* 一个 :is() 同时认獣化 / 告急，整套红只写一份。本节用平铺规则，不用 CSS 嵌套（免依赖 Chrome ≥120）。 */
-body.roe:is(.beast,.danger):where(:not(.blue)){
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]){
   /* ── 配色槽位：只赋值，规则本身在 17 章共用 ───────────────── */
   /* 文字两档：--redTx 主文字 / --redTxDim 亮一档 / --redSh 共用字光 */
   --redTx:#e8102c; --redTxDim:#ff6a76; --redSh:0 0 8px rgba(255,30,50,.75);
@@ -76,28 +76,28 @@ body.roe:is(.beast,.danger):where(:not(.blue)){
 
 /* 只有 DANGER / 裏コード 那行的四根（x 1303/1307/1398/1402）留红：.ye 转黑后它们贴着红灯带，
    跟着一起黑会断成一截。色值同 .bk / .cy 的 #ff8a96，光晕同理。 */
-body.roe:is(.beast,.danger):where(:not(.blue)) .ye>.yhot,
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .ye>.yhot,
 body.roe.eva05 .ye>.yhot{fill:#ff8a96;filter:drop-shadow(0 0 3px rgba(255,120,130,.85))}
 
 /* ── 文字：一律 #ff3a4c ────────────────────────────────────── */
 /* ⛔ 标题不要并进这条 :is()：它取参数里最高的权重，混进 .mode .jp 会把单类那批抬到 (0,4,1)。 */
-body.roe:is(.beast,.danger):where(:not(.blue)) :is(.mode .jp,.mode .en,.powerbox .jp,.powerbox .en,.cell .txt,.subbox .jp,.subbox .en1,.subbox .en2){
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) :is(.mode .jp,.mode .en,.powerbox .jp,.powerbox .en,.cell .txt,.subbox .jp,.subbox .en1,.subbox .en2){
   color:var(--txC);
   text-shadow:var(--txSh);
 }
 /* ⛔ DANGER 文字单列：(0,3,1) 比 19a 的獣化补丁 (0,4,1) 低一档，补丁就不必靠章节位置去覆盖它。 */
-body.roe:is(.beast,.danger):where(:not(.blue)) .dstk{
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .dstk{
   color:var(--txC);
   text-shadow:var(--txSh);
 }
 
 /* ── 数码管：全红（獣化的抖动在 19a，告急不加） ─────────────── */
-body.roe:is(.beast,.danger):where(:not(.blue)) .seg{fill:url(#gSegR);stroke:rgba(255,150,170,.32)}
-body.roe:is(.beast,.danger):where(:not(.blue)) .dot{background:#ff1e3a}
-body.roe:is(.beast,.danger):where(:not(.blue)) .segwrap .digit .seg.hl{fill:url(#gSegR);stroke:#ffd2d8;stroke-width:1.6;filter:none}
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .seg{fill:url(#gSegR);stroke:rgba(255,150,170,.32)}
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .dot{background:#ff1e3a}
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .segwrap .digit .seg.hl{fill:url(#gSegR);stroke:#ffd2d8;stroke-width:1.6;filter:none}
 
 /* ── 按钮 ──────────────────────────────────────────────────── */
-body.roe:is(.beast,.danger):where(:not(.blue)) .box{
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .box{
   color:var(--redTxDim);
   text-shadow:0 0 9px rgba(255,90,110,.62),0 0 24px rgba(255,50,70,.38),0 0 56px rgba(255,30,50,.18);
 }
@@ -105,29 +105,29 @@ body.roe:is(.beast,.danger):where(:not(.blue)) .box{
 /* 抬起的内部/外部与通电的主電源：红玻璃 + 暗红硬侧壁。
    ⛔ 顺带停掉 pulse 呼吸：animation:pulse 的 filter:brightness(1.1↔1.4) 会把文字光晕一起提亮，
      红底上糊成一团光。只停动画，材质/阴影全用现成的。 */
-body.roe:is(.beast,.danger):where(:not(.blue)) .mode.active,
-body.roe:is(.beast,.danger):where(:not(.blue)) .powerbox:not(.off){
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .mode.active,
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .powerbox:not(.off){
   --wall:var(--wallRedSoft);
   border-color:rgba(255,180,190,.5);
   box-shadow:var(--wall);
   animation:none;
 }
-body.roe:is(.beast,.danger):where(:not(.blue)) .mode.active{color:var(--redTxDim)}
-body.roe:is(.beast,.danger):where(:not(.blue)) .powerbox:not(.off){color:var(--redTxDim)}
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .mode.active{color:var(--redTxDim)}
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .powerbox:not(.off){color:var(--redTxDim)}
 
 /* 未点的那一块也要读作红色：底色转红、边框转红，而不是只剩字是红的 */
-body.roe:is(.beast,.danger):where(:not(.blue)) .mode.inactive{
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .mode.inactive{
   color:var(--redTxDim);
   border-color:rgba(255,130,142,.34);
   text-shadow:var(--redInkGlow);
 }
 
 /* 功能格文字：比标题那档 #ff3a4c 亮一档 */
-body.roe:is(.beast,.danger):where(:not(.blue)) .cell{color:var(--redTxDim)}
-body.roe:is(.beast,.danger):where(:not(.blue)).pw:not(.zero) :is(.cell[data-bar="2"],.cell[data-bar="3"]) .redbar{opacity:1}
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .cell{color:var(--redTxDim)}
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]).pw:not(.zero) :is(.cell[data-bar="2"],.cell[data-bar="3"]) .redbar{opacity:1}
 /* RACING 红条：獣化下从内部点击到定格结束保持不亮；定格结束后进入 1.3s 循环 */
-body.roe.beast:where(:not(.blue)):not(.zero):not(.cdrun).pw[data-mode="internal"] .cell[data-bar="3"] .redbar{opacity:0}
-body.roe.beast:where(:not(.blue)):not(.zero).cdrun.pw .cell[data-bar="3"] .redbar{
+body.roe[data-skin="roe-beast"]:not(.zero):not(.cdrun).pw[data-mode="internal"] .cell[data-bar="3"] .redbar{opacity:0}
+body.roe[data-skin="roe-beast"]:not(.zero).cdrun.pw .cell[data-bar="3"] .redbar{
   opacity:1;animation:racingCycle 1.3s steps(1,end) infinite;
 }
 @keyframes racingCycle{
@@ -139,7 +139,7 @@ body.roe.beast:where(:not(.blue)):not(.zero).cdrun.pw .cell[data-bar="3"] .redba
 }
 
 /* 裏コード：材质转红；「抬起」仍旧只属于獣化（见 18 章与 19a） */
-body.roe:is(.beast,.danger):where(:not(.blue)) .subbox{
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .subbox{
   background:var(--subBg);
   border-color:rgba(255,140,152,.72);
   color:var(--redTx);
@@ -148,25 +148,25 @@ body.roe:is(.beast,.danger):where(:not(.blue)) .subbox{
 
 /* 告急 × 归零：18 章 `body.roe.zero:not(.clk) .mode.inactive`(0,5,1) 会压过红滤镜，
    归零的暗相照样是红底，所以按同一档红再钉一次。 */
-body.roe.danger.zero:not(.clk):where(:not(.blue)) .mode.inactive{
+body.roe[data-skin="roe-danger"].zero:not(.clk) .mode.inactive{
   text-shadow:var(--redInkGlow);
 }
 
 /* ── 磨砂亚克力：字光三层弥散，底板透光、边框柔化 ─────────────────
    ⛔ 这条不能带 !important：danger 段与 19a 段的状态专属 text-shadow 权重更高（(0,6,1)/(0,5,1) > 本条 (0,4,1)），
      加了 !important 会把它们整条压掉，未抬起的字就只剩这层 34px 外晕，看着发糊。 */
-body.roe:is(.beast,.danger):where(:not(.blue)) :is(.mode .jp,.mode .en,.powerbox .jp,.powerbox .en,.cell .txt,.subbox .jp,.subbox .en1,.subbox .en2),
-body.roe:is(.beast,.danger):where(:not(.blue)) .dstk{
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) :is(.mode .jp,.mode .en,.powerbox .jp,.powerbox .en,.cell .txt,.subbox .jp,.subbox .en1,.subbox .en2),
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .dstk{
   text-shadow:0 0 4px rgba(255,70,90,.32),0 0 14px rgba(255,40,60,.22),0 0 34px rgba(255,20,40,.1);
 }
-body.roe:is(.beast,.danger):where(:not(.blue)) .box{
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .box{
   -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
 }
-body.roe:is(.beast,.danger):where(:not(.blue)) .mode.active,
-body.roe:is(.beast,.danger):where(:not(.blue)) .powerbox:not(.off){
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .mode.active,
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .powerbox:not(.off){
   border-color:rgba(255,170,180,.35);
 }
-body.roe:is(.beast,.danger):where(:not(.blue)) .mode.inactive{
+body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .mode.inactive{
   border-color:rgba(255,140,150,.28);
 }
 
@@ -176,26 +176,26 @@ body.roe:is(.beast,.danger):where(:not(.blue)) .mode.inactive{
    ⚠️ 文字色要命中 .jp/.en：容器 color 压不过上面 19 章的 color:var(--txC)。
    ⛔ 抬起 / 主電源的字光只留 3px + 9px 两层：外晕一旦放到 20px 以上，笔画会被染成一片红雾。
    ⛔ 未抬起一律 text-shadow:none：底板 #671615 与文字 #972d2e 只差一档，任何外晕都会糊成一片。 */
-body.roe.danger:not(.beast):where(:not(.blue)) .mode.active{
+body.roe[data-skin="roe-danger"] .mode.active{
   --btnOnBg:#7a1f1f;
   /* 斑马条跟抬起文字同一档红；沿用 19 章的 #e8102c 会比文字亮一档 */
   --zl:#c43232;
 }
-body.roe.danger:not(.beast):where(:not(.blue)) .powerbox:not(.off){
+body.roe[data-skin="roe-danger"] .powerbox:not(.off){
   --powerOnBg:#8a2525;
 }
-body.roe.danger:not(.beast):where(:not(.blue)) .mode.inactive{
+body.roe[data-skin="roe-danger"] .mode.inactive{
   --btnOffBg:#671615;
 }
-body.roe.danger:not(.beast):where(:not(.blue)) .mode.active :is(.jp,.en){
+body.roe[data-skin="roe-danger"] .mode.active :is(.jp,.en){
   color:#c43232;
   text-shadow:0 0 3px rgba(255,80,80,.3),0 0 9px rgba(255,40,40,.14);
 }
-body.roe.danger:not(.beast):where(:not(.blue)) .powerbox:not(.off) :is(.jp,.en){
+body.roe[data-skin="roe-danger"] .powerbox:not(.off) :is(.jp,.en){
   color:#c14545;
   text-shadow:0 0 3px rgba(255,80,80,.3),0 0 9px rgba(255,40,40,.14);
 }
-body.roe.danger:not(.beast):where(:not(.blue)) .mode.inactive :is(.jp,.en){
+body.roe[data-skin="roe-danger"] .mode.inactive :is(.jp,.en){
   color:#972d2e;
   text-shadow:none;
 }
@@ -300,36 +300,36 @@ body.roe.beast .powerbox:not(.off) .glv{display:block}
 
 /* A/B V5：三色重排（抬起 / 没抬起 / 闪亮最亮），沿用原版 glv 时间档。
    底色已在 19 章按参考 GIF 实测取纯红，这里只钉边框 */
-body.roe.beast:where(:not(.blue)) .mode.active,
-body.roe.beast:where(:not(.blue)) .powerbox:not(.off){
+body.roe[data-skin="roe-beast"] .mode.active,
+body.roe[data-skin="roe-beast"] .powerbox:not(.off){
   border-color:rgba(255,140,152,.72);
 }
-body.roe.beast:where(:not(.blue)) .mode.inactive{
+body.roe[data-skin="roe-beast"] .mode.inactive{
   border-color:rgba(255,140,152,.42);
 }
 /* 未抬起：底板 #700a11、文字 #920d15 —— 参考帧实测（跑马灯最暗一档），
    文字只比底板亮 R+34，边缘锐利无外晕；跑马灯照亮时底板到 #b40a16、文字到 #d60d1a。
    ⛔ 这里不能留三层弥散字光：参考帧里未抬起的字是硬边，晕开就糊。 */
-body.roe.beast:where(:not(.blue)) .mode.inactive :is(.jp,.en){
+body.roe[data-skin="roe-beast"] .mode.inactive :is(.jp,.en){
   color:#920d15;
   text-shadow:none;
 }
 
 /* 獣化归零：DANGER 复用 ROE 归零内部的抬起红板，本体与文字都不再闪、不再抖 */
-body.roe.zero:not(.clk).beast:where(:not(.blue)) .dangercell,
-body.roe.zero:not(.clk).beast:where(:not(.blue)) .dangercell.on{
+body.roe[data-skin="roe-beast"].zero:not(.clk) .dangercell,
+body.roe[data-skin="roe-beast"].zero:not(.clk) .dangercell.on{
   --wall:var(--wallRedUp);
   transform:var(--lift);
   box-shadow:var(--wall);
   animation:none;
 }
-body.roe.zero:not(.clk).beast:where(:not(.blue)) .dangercell::before{
+body.roe[data-skin="roe-beast"].zero:not(.clk) .dangercell::before{
   animation:none;
   background:var(--subBg);
   border-color:rgba(230,140,158,.62);
   box-shadow:var(--wall);
 }
-body.roe.zero:not(.clk).beast:where(:not(.blue)) .dangercell .dstk{
+body.roe[data-skin="roe-beast"].zero:not(.clk) .dangercell .dstk{
   animation:none;
   opacity:1;
   color:#ff3a4c;
@@ -337,13 +337,15 @@ body.roe.zero:not(.clk).beast:where(:not(.blue)) .dangercell .dstk{
 }
 
 /* 獣化 / 告急：抬起侧壁改用同材质暗红亚克力，不再压成近黑 */
-body.roe.beast:where(:not(.blue)) .mode.active,
-body.roe.beast:where(:not(.blue)) .powerbox:not(.off){
+body.roe[data-skin="roe-beast"] .mode.active,
+body.roe[data-skin="roe-beast"] .powerbox:not(.off){
   --wall:2px 3px 0 0 rgba(126,8,17,.88),
          3px 5px 0 -1px rgba(70,5,12,.72);
 }
-body.roe.danger:where(:not(.blue)) .mode.active,
-body.roe.danger:where(:not(.blue)) .powerbox:not(.off){
+body.roe[data-skin="roe-danger"] .mode.active,
+body.roe[data-skin="roe-danger"] .powerbox:not(.off),
+body.roe[data-skin="roe-beast"].danger .mode.active,
+body.roe[data-skin="roe-beast"].danger .powerbox:not(.off){
   --wall:2px 3px 0 0 rgba(150,30,48,.82),
          3px 5px 0 -1px rgba(88,12,24,.7);
 }

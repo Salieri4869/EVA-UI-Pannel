@@ -2,7 +2,7 @@
    WE 加载时调用 applyUserProperties；浏览器无人调用，本文件静默。
    ⛔ project.json 属性 key 用英文，text 才写中文。
    属性：cd_duration_hms / cd_duration_min（时长）；cd_rule1_* 内部剩余、cd_rule2_* 现在时刻。
-   每组规则：at + danger / blue / dusk / beast；未添加的属性忽略，规则时间 0:0:0 未启用。
+   每组规则：at + danger / blue / atField / beast；未添加的属性忽略，规则时间 0:0:0 未启用。
    侧边不由 WE 属性控制，沿用 localStorage 已有 side，默认 left。 */
 (function(){
   'use strict';
@@ -19,7 +19,7 @@
     DEFAULTS['cd_rule' + i + '_at'] = '0:0:0';
     DEFAULTS['cd_rule' + i + '_danger'] = false;
     DEFAULTS['cd_rule' + i + '_blue'] = false;
-    DEFAULTS['cd_rule' + i + '_dusk'] = false;
+    DEFAULTS['cd_rule' + i + '_atField'] = false;
     DEFAULTS['cd_rule' + i + '_beast'] = false;
   }
   const snapshot = Object.assign({}, DEFAULTS);
@@ -83,7 +83,7 @@
         act: {
           danger: !!val(v, 'cd_rule' + i + '_danger'),
           blue:   !!val(v, 'cd_rule' + i + '_blue'),
-          dusk:   !!val(v, 'cd_rule' + i + '_dusk'),
+          atField:   !!val(v, 'cd_rule' + i + '_atField'),
           beast:  !!val(v, 'cd_rule' + i + '_beast')
         }
       });
@@ -104,7 +104,7 @@
         at: Number(r.at),
         danger: !!act.danger,
         blue: !!act.blue,
-        dusk: !!act.dusk,
+        atField: !!act.atField,
         beast: !!act.beast
       };
     });
