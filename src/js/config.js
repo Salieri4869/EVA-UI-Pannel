@@ -369,7 +369,7 @@
         '<button class="cfg-apply" type="button">应用</button> ' +
         '<button class="cfg-default" type="button">恢复默认</button></div>' +
       '<div class="cfg-sec"><h3>触发规则</h3><div class="cfg-rules"></div>' +
-        '<div class="cfg-builtin">内置：内部剩余 0:00:07 → 红（原著告急，始终生效）</div>' +
+        '<div class="cfg-builtin">内置：内部剩余 0:01:00 → A.T Field 滤镜（默认，始终生效）<br>内置：内部剩余 0:00:07 → 红（原著告急，始终生效）</div>' +
         '<button class="cfg-add" type="button">+ 添加规则</button></div>' +
       '<div class="cfg-sec cfg-side"><h3>侧边</h3>' +
         '<button class="cfg-side-left" type="button" aria-pressed="true">左</button> ' +

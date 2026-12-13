@@ -308,7 +308,7 @@ body.roe.beast:where(:not(.blue)) .mode.inactive{
   border-color:rgba(255,140,152,.42);
 }
 /* 未抬起：底板 #700a11、文字 #920d15 —— 参考帧实测（跑马灯最暗一档），
-   文字只比底板亮 R+34，边缘锐利无外晕；跑马灯照亮时底板到 #c01016、文字到 #d21217。
+   文字只比底板亮 R+34，边缘锐利无外晕；跑马灯照亮时底板到 #b40a16、文字到 #d60d1a。
    ⛔ 这里不能留三层弥散字光：参考帧里未抬起的字是硬边，晕开就糊。 */
 body.roe.beast:where(:not(.blue)) .mode.inactive :is(.jp,.en){
   color:#920d15;
