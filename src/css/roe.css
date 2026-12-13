@@ -53,7 +53,14 @@ body.roe{
   --glassV:rgba(124,104,208,.46);
   --rimW:rgba(255,255,255,.26);
   /* 按钮外框：.box / 未抬起的 .mode·.powerbox·.dangercell·.subbox / ::before 共用 */
-  --btnRim:rgba(166,190,244,.36);
+  --btnRim:transparent;
+  /* 按钮玻璃模糊：予備内部等状态只改变量，不重写 backdrop-filter */
+  --boxBlur:4px;
+  /* 未抬起档位的字色 / 字光：予備内部可只改变量改成淡红 */
+  --modeInactiveC:#b3c9f0;
+  --modeInactiveSh:0 0 5px rgba(150,182,250,.3),0 0 24px rgba(96,132,235,.2),0 0 56px rgba(70,105,225,.1);
+  /* 未抬起档位的斑马条默认隐藏；予備内部只改变量让它常亮 */
+  --zebraInactiveOpacity:0;
   /* 抬起厚度槽位：只保留前两层硬侧壁（2px 3px 受光面 + 3px 5px 暗侧），后两层接触影与环境遮蔽为零 */
   --wallUp:2px 3px 0 0 rgba(62,86,158,1),
            3px 5px 0 -1px rgba(14,20,58,.95);
@@ -152,7 +159,7 @@ body.roe.zero:not(.clk) .seg:not(.on){opacity:0}
 
 body.roe .box,body.roe .cell,body.roe .dangercell,body.roe .subbox{
   isolation:isolate;border-style:solid;border-width:2px;text-shadow:none;
-  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(var(--boxBlur,4px));backdrop-filter:blur(var(--boxBlur,4px));
 }
 
 /* 隐藏上侧与斜槽四角的青色刻度（g.cy 第 1/2 与 19–22）、按钮行上下的衬底刻度（g.bk 第 28–34） */
@@ -173,7 +180,7 @@ body.roe .bk>use:nth-child(n+28):nth-child(-n+34){display:none}
    ──────────────────────────────────────────────────────────── */
 body.roe .box{
   border-color:var(--btnRim);
-  background:var(--boxBg);
+  background:var(--boxBg) border-box;
   color:#cfe0ff;
   box-shadow:none;
   text-shadow:0 0 9px rgba(150,182,250,.62),0 0 24px rgba(96,132,235,.38),0 0 56px rgba(70,105,225,.18);
@@ -201,7 +208,7 @@ body.roe .dangercell.raised,
 body.roe.beast .subbox{
   --wall:var(--wallUp);
   transform:var(--lift);
-  border-color:rgba(198,218,255,.46);
+  border-color:var(--btnRim);
   box-shadow:var(--wall);
 }
 
@@ -223,37 +230,37 @@ body.roe .dangercell.boot::before{
 /* 红档：开机瞬闪 / 告急 / 獣化 / EVA05 */
 body.roe .dangercell.redboot{
   --wall:var(--wallRedUp);
-  border-color:rgba(255,120,135,.62);
+  border-color:var(--btnRim);
   color:#ff3a4c;
   text-shadow:var(--dstkGlow);
   box-shadow:var(--wall);
 }
 body.roe .dangercell.redboot::before{
-  border-color:rgba(255,120,135,.62);
-  background:var(--subBg);
+  border-color:var(--btnRim);
+  background:var(--subBg) border-box;
   box-shadow:var(--wall),0 0 16px rgba(255,30,50,.5);
 }
 /* 蓝档：ROE 点内部 */
 body.roe .dangercell.blueboot{
   --wall:var(--wallUp);
-  border-color:rgba(198,218,255,.46);
+  border-color:var(--btnRim);
   color:#ff3a4c;
   text-shadow:none;
   box-shadow:var(--wall);
 }
 body.roe .dangercell.blueboot::before{
   border-color:var(--btnRim);
-  background:var(--panelBlue);
+  background:var(--panelBlue) border-box;
   box-shadow:var(--wall);
 }
 body.roe .mode.active{
-  background:var(--btnOnBg);
+  background:var(--btnOnBg) border-box;
   color:#e8102c;
   text-shadow:0 0 9px rgba(255,40,60,.45),0 0 24px rgba(255,24,44,.28),0 0 56px rgba(255,10,32,.14);
 }
 /* 主電源自己一档底色：ROE 与上面同值，蓝滤镜下两者不同 */
 body.roe .powerbox:not(.off){
-  background:var(--powerOnBg);
+  background:var(--powerOnBg) border-box;
 }
 body.roe .powerbox:not(.off) .jp,
 body.roe .powerbox:not(.off) .en{opacity:.96}
@@ -279,9 +286,9 @@ body:where([data-skin="roe"],[data-skin="roe-danger"],[data-skin="roe-blue"],[da
 }
 
 body.roe .mode.inactive:not(.dead){
-  opacity:1;color:#b3c9f0;
-  text-shadow:0 0 5px rgba(150,182,250,.3),0 0 24px rgba(96,132,235,.2),0 0 56px rgba(70,105,225,.1);
-  background:var(--btnOffBg);
+  opacity:1;color:var(--modeInactiveC);
+  text-shadow:var(--modeInactiveSh);
+  background:var(--btnOffBg) border-box;
 }
 /* 归零：字光同样收一档（与 EOE 的 zero 规则同比例） */
 body.roe.zero:not(.clk) .mode.active{
@@ -290,7 +297,7 @@ body.roe.zero:not(.clk) .mode.active{
 body.roe.zero:not(.clk) .mode.inactive{
   text-shadow:0 0 5px rgba(150,182,250,.22),0 0 18px rgba(96,132,235,.12);
 }
-body.roe .mode.inactive .zebra{opacity:0}
+body.roe .mode.inactive .zebra{opacity:var(--zebraInactiveOpacity,0)}
 
 body.roe .cell{
   border-color:var(--rimW);background:var(--glassV);color:#d2f1ff;
@@ -319,7 +326,7 @@ body.roe .dangercell{
 body.roe .dangercell::before{
   content:"";position:absolute;inset:-2px;z-index:0;
   border:2px solid var(--btnRim);border-radius:inherit;
-  background:var(--panelBlue);
+  background:var(--panelBlue) border-box;
   box-shadow:var(--wall);
   pointer-events:none;
   -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
@@ -345,8 +352,8 @@ body.roe.danger .dangercell.on{
 /* 告急 DANGER：底板照獣化用同一块纯红 --subBg，去黑底；本体与底板都不闪，只保留抬起。
    ⛔ 本体必须写 animation:none 压掉 base 的 pulse（filter:brightness 1.1↔1.4 的呼吸闪烁）。 */
 body.roe.danger .dangercell.on::before{
-  border-color:rgba(255,140,152,.72);
-  background:var(--subBg);
+  border-color:var(--btnRim);
+  background:var(--subBg) border-box;
   animation:none;
 }
 body.roe.danger .dangercell.on{
@@ -369,8 +376,8 @@ body.roe.beast .dangercell.on{
 body.roe.beast .dangercell::before{
   /* 獣化底板：与 dAlert 同周期，最暗后一帧全透明消失，再最暗后一帧回来。 */
   animation:dVanish .88s steps(1,end) infinite;
-  background:var(--subBg);
-  border-color:rgba(255,140,152,.72);
+  background:var(--subBg) border-box;
+  border-color:var(--btnRim);
   box-shadow:var(--wall);
 }
 
@@ -391,8 +398,8 @@ body.roe[data-skin="roe-at-field"].zero:not(.clk) .dangercell.on{
 body.roe[data-skin="roe"].zero:not(.clk) .dangercell::before,
 body.roe[data-skin="roe-danger"].zero:not(.clk) .dangercell::before,
 body.roe[data-skin="roe-at-field"].zero:not(.clk) .dangercell::before{
-  background:var(--subBg);
-  border-color:rgba(230,140,158,.62);
+  background:var(--subBg) border-box;
+  border-color:var(--btnRim);
 }
 body.roe[data-skin="roe"].zero:not(.clk) .dangercell.on,
 body.roe[data-skin="roe-at-field"].zero:not(.clk) .dangercell.on{
@@ -445,7 +452,7 @@ body.roe[data-skin="roe-at-field"].zero:not(.clk) .dangercell .dstk{
 /* 裏コード：未激活时与 DANGER 同材质同底色，
    只有獣化被打开后才抬起并转成红色 */
 body.roe .subbox{
-  background:var(--panelBlue);
+  background:var(--panelBlue) border-box;
   color:#dbe6f8;
   text-shadow:0 0 9px rgba(214,228,255,.45),0 0 24px rgba(150,172,232,.24),0 0 56px rgba(120,150,230,.12);
   -webkit-backdrop-filter:none;backdrop-filter:none;
@@ -455,8 +462,8 @@ body.roe .subbox{
 body.roe.beast .subbox{
   --wall:var(--wallRed);
   transform:var(--lift);
-  background:var(--subBg);
-  border-color:rgba(255,140,152,.72);
+  background:var(--subBg) border-box;
+  border-color:var(--btnRim);
   color:#ff3a4c;
   text-shadow:var(--dstkGlow);
   box-shadow:var(--wall),0 0 16px rgba(255,30,50,.5);

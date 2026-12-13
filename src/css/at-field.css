@@ -52,7 +52,7 @@ body.roe[data-skin="roe-at-field"]{
   --tkG:drop-shadow(0 0 3px rgba(236,140,214,.85));
   --glassV:rgba(128,18,62,.5);
   --rimW:rgba(255,170,210,.2);
-  --btnRim:rgba(240,150,200,.34);
+  --btnRim:transparent;
   --segGlow:0 0 7px rgba(255,170,226,.7),2px 3px 0 rgba(26,0,16,.75);
   --segBloom:drop-shadow(2px 3px 1px rgba(26,0,16,.72)) drop-shadow(0 0 5px rgba(236,130,210,.5)) drop-shadow(0 0 16px rgba(200,70,160,.3));
   --tickC:#f0b4d8; --tkT2:#f0b4d8; --cyFill:#f4dcf0;
@@ -102,7 +102,9 @@ body.roe[data-skin="roe-at-field"] .segwrap .digit[data-g="3"]{--gc:190,44,88}
 body.roe[data-skin="roe-at-field"] .segwrap .digit[data-g="4"]{--gc:196,34,66}
 body.roe[data-skin="roe-at-field"] .segwrap .digit[data-g="5"]{--gc:214,21,46}
 body.roe[data-skin="roe-at-field"] .segwrap .digit[data-g] .seg{fill:var(--atFieldFill);stroke:rgba(255,206,230,.4);stroke-width:.8;stroke-linejoin:round}
-body.roe[data-skin="roe-at-field"] .segwrap .digit[data-g]{
+/* 逐位着色必须在 digit 上算，不能塞进 body 的 --segBloom（var 在 body 解析会丢 --gc）。
+   予備时让这条退场，交回 base 的 .digit{filter:var(--segBloom)} 消费 20b 章的蓝色变量。 */
+body.roe[data-skin="roe-at-field"]:not(.reserve) .segwrap .digit[data-g]{
   filter:drop-shadow(2px 3px 1px rgba(26,0,16,.72)) drop-shadow(0 0 5px rgba(var(--gc),.6)) drop-shadow(0 0 16px rgba(var(--gc),.32));
 }
 body.roe[data-skin="roe-at-field"] .segwrap .dot,
@@ -130,10 +132,10 @@ body.roe[data-skin="roe-at-field"] .subbox,
 body.roe[data-skin="roe-at-field"] .dangercell{
   --txC:#e8102c;--tg:255,70,90;
   --subBg:#7d0e1b;
-  background:var(--subBg);
-  border-color:rgba(255,140,152,.72);
+  background:var(--subBg) border-box;
+  border-color:var(--btnRim);
 }
-body.roe[data-skin="roe-at-field"] .dangercell::before{background:var(--subBg);border-color:rgba(255,140,152,.72)}
+body.roe[data-skin="roe-at-field"] .dangercell::before{background:var(--subBg) border-box;border-color:var(--btnRim)}
 body.roe[data-skin="roe-at-field"] :is(.mode .jp,.mode .en,.powerbox .jp,.powerbox .en,.cell .txt,.subbox .jp,.subbox .en1,.subbox .en2),
 body.roe[data-skin="roe-at-field"] .dstk{
   text-shadow:0 0 4px rgba(var(--tg,240,80,140),.34),0 0 14px rgba(var(--tg,240,80,140),.22),0 0 34px rgba(var(--tg,240,80,140),.1)!important;
@@ -147,13 +149,13 @@ body.roe[data-skin="roe-at-field"] .box{-webkit-backdrop-filter:blur(9px);backdr
 body.roe[data-skin="roe-at-field"] .mode.active,
 body.roe[data-skin="roe-at-field"] .powerbox:not(.off){
   --wall:var(--wallMag);
-  border-color:rgba(255,170,210,.32);
+  border-color:var(--btnRim);
   box-shadow:var(--wall);
   animation:none;
 }
 body.roe[data-skin="roe-at-field"] .powerbox:not(.off){--wall:var(--wallRose)}
 body.roe[data-skin="roe-at-field"] .mode.inactive{
-  border-color:rgba(255,120,140,.28);
+  border-color:var(--btnRim);
 }
 body.roe[data-skin="roe-at-field"].reserve .mode.active{--zl:#ffd2e6}
 
@@ -177,13 +179,13 @@ body.roe[data-skin="roe-at-field"].atDanger .dangercell.on{
 body.roe[data-skin="roe-at-field"].atDanger .dangercell.on .dstk{--txC:#ff3a4c;--tg:255,40,60;text-shadow:var(--dstkGlow)!important}
 /* 告急底板恒红：不用 dPulse（其暗帧 #18030a 是近黑，ROE 不该有黑底），只靠字面 dangerblink 闪 */
 body.roe[data-skin="roe-at-field"].atDanger .dangercell.on::before{
-  border-color:rgba(255,120,135,.62);
-  background:var(--subBg);
+  border-color:var(--btnRim);
+  background:var(--subBg) border-box;
   animation:none;
 }
 body.roe[data-skin="roe-at-field"].atDanger.zero:not(.clk) .dangercell.on{animation:none}
 body.roe[data-skin="roe-at-field"].atDanger.zero:not(.clk) .dangercell.on::before{
-  animation:none;background:var(--subBg);border-color:rgba(230,140,158,.62);
+  animation:none;background:var(--subBg) border-box;border-color:var(--btnRim);
 }
 
 /* ── A.T 阶段：RACING 红条 与 DANGER 抬起 交替，每档 0.5s（1s 一轮）──────────

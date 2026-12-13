@@ -21,6 +21,8 @@ body.roe[data-skin="roe-blue"]{
   --blueBtn:linear-gradient(168deg,#4f72ff,#2f46ea);
   --bluePanel:linear-gradient(168deg,rgba(60,84,245,.72),rgba(34,46,200,.8));
   --txC:var(--blueTx); --txSh:0 0 8px rgba(var(--blueG),.7);
+  --modeInactiveC:var(--blueTx);
+  --modeInactiveSh:0 0 9px rgba(var(--blueG),.5),0 0 24px rgba(50,80,255,.28);
   /* 按钮底色（规则在 18 章）：三档各不相同 */
   --btnOnBg:var(--blueBtn);
   --powerOnBg:linear-gradient(168deg,rgba(78,104,255,.85),rgba(40,56,215,.88));
@@ -36,7 +38,7 @@ body.roe[data-skin="roe-blue"]{
   --sepGlow:0 0 6px rgba(90,120,255,.65);
   --segGlow:var(--blueGlow); --segBloom:var(--blueBloom);
   --cdGlow:var(--blueGlow); --cdBloom:var(--blueBloom); --cdDot:#2a30e8;
-  --glassV:rgba(40,52,215,.5); --rimW:rgba(140,165,255,.3); --btnRim:rgba(130,160,255,.4);
+  --glassV:rgba(40,52,215,.5); --rimW:rgba(140,165,255,.3); --btnRim:transparent;
   --hintGlow:0 0 8px rgba(var(--blueG),.5); --hintBg:rgba(4,6,44,.9); --hintRim:rgba(120,150,255,.45);
   --hintTab:0 8px 24px rgba(0,0,0,.65),0 0 16px rgba(60,90,255,.22);
   /* 装甲板槽位与分界彩条（消费规则在 17 章） */
@@ -61,21 +63,21 @@ body.roe[data-skin="roe-blue"] .dot{background:#2a30e8}
 
 /* 按钮：当前选中的（予備 / 内部）最亮；其余压暗一档 */
 body.roe[data-skin="roe-blue"] :is(#modeExternal,#modeInternal).active{
-  border-color:rgba(160,185,255,.5);
+  border-color:var(--btnRim);
   animation:none;
 }
 body.roe[data-skin="roe-blue"] .mode.inactive:not(.dead){
-  color:var(--blueTx);
-  border-color:rgba(130,160,255,.34);
-  text-shadow:0 0 9px rgba(var(--blueG),.5),0 0 24px rgba(50,80,255,.28);
+  color:var(--modeInactiveC);
+  border-color:var(--btnRim);
+  text-shadow:var(--modeInactiveSh);
 }
 body.roe[data-skin="roe-blue"] .powerbox:not(.off){
   color:var(--blueLt);
   animation:none;
 }
 /* 右下角两格、STOP/SLOW… 功能格与亮条 */
-body.roe[data-skin="roe-blue"] .dangercell::before{background:var(--bluePanel)}
-body.roe[data-skin="roe-blue"] .subbox{background:var(--bluePanel);border-color:rgba(130,160,255,.4);box-shadow:none}
+body.roe[data-skin="roe-blue"] .dangercell::before{background:var(--bluePanel) border-box}
+body.roe[data-skin="roe-blue"] .subbox{background:var(--bluePanel) border-box;border-color:var(--btnRim);box-shadow:none}
 body.roe[data-skin="roe-blue"] .cell{color:var(--blueTx)}
 body.roe[data-skin="roe-blue"] .cell.sel .txt{color:var(--blueHi)}
 body.roe[data-skin="roe-blue"] .cell .redbar{
@@ -83,3 +85,26 @@ body.roe[data-skin="roe-blue"] .cell .redbar{
   filter:drop-shadow(0 0 7px #5a78ff) drop-shadow(0 0 16px rgba(var(--blueG),.5));
 }
 body.roe[data-skin="roe-blue"] .cell .redbar::before{background:var(--blueTx)}
+
+/* ═══ 20b 予備：数码管与内部按钮 ═══════════════════════════════
+   予備默认带蓝滤镜，但蓝滤镜可以关掉，所以本章用 .reserve 状态选，
+   不挂 [data-skin="roe-blue"]。所有效果只改变量，由 17 / 18 章原规则消费：
+   --segBloom / --segGlow 管数码管，--boxBlur 管玻璃模糊，
+   --modeInactiveC / --modeInactiveSh 管未抬起字色与字光，
+   --zebraInactiveOpacity 管斑马条常亮。 */
+body.roe:is([data-skin="roe"],[data-skin="roe-blue"],[data-skin="roe-at-field"]).reserve{
+  --resvRed:rgba(236,20,60,.12);
+  --segBloom:drop-shadow(2px 3px 1px rgba(8,0,30,.72)) drop-shadow(0 0 5px rgba(35,38,216,.55)) drop-shadow(0 0 16px rgba(35,38,216,.3));
+  --segGlow:0 0 7px rgba(35,38,216,.75),2px 3px 0 rgba(8,0,30,.75);
+}
+body.roe:is([data-skin="roe"],[data-skin="roe-blue"],[data-skin="roe-at-field"]).reserve #modeInternal:not(.dead){
+  --boxBlur:9px;
+  --txC:var(--resvRed);
+  --txSh:none;
+  --tg:236,20,60;
+  --modeInactiveC:var(--resvRed);
+  --modeInactiveSh:none;
+  --zebraInactiveOpacity:1;
+  --zl:var(--resvRed);
+  --zl2:transparent;
+}

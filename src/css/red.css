@@ -108,7 +108,7 @@ body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .box{
 body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .mode.active,
 body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .powerbox:not(.off){
   --wall:var(--wallRedSoft);
-  border-color:rgba(255,180,190,.5);
+  border-color:var(--btnRim);
   box-shadow:var(--wall);
   animation:none;
 }
@@ -118,7 +118,7 @@ body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .powerbox:not(.off
 /* 未点的那一块也要读作红色：底色转红、边框转红，而不是只剩字是红的 */
 body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .mode.inactive{
   color:var(--redTxDim);
-  border-color:rgba(255,130,142,.34);
+  border-color:var(--btnRim);
   text-shadow:var(--redInkGlow);
 }
 
@@ -140,8 +140,8 @@ body.roe[data-skin="roe-beast"]:not(.zero).cdrun.pw .cell[data-bar="3"] .redbar{
 
 /* 裏コード：材质转红；「抬起」仍旧只属于獣化（见 18 章与 19a） */
 body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .subbox{
-  background:var(--subBg);
-  border-color:rgba(255,140,152,.72);
+  background:var(--subBg) border-box;
+  border-color:var(--btnRim);
   color:var(--redTx);
   text-shadow:var(--dstkGlow);
 }
@@ -164,10 +164,10 @@ body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .box{
 }
 body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .mode.active,
 body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .powerbox:not(.off){
-  border-color:rgba(255,170,180,.35);
+  border-color:var(--btnRim);
 }
 body.roe:is([data-skin="roe-beast"],[data-skin="roe-danger"]) .mode.inactive{
-  border-color:rgba(255,140,150,.28);
+  border-color:var(--btnRim);
 }
 
 /* ── 红滤镜（告急，非獣化）专属按钮配色：暗底亮字 ──────────────
@@ -302,10 +302,10 @@ body.roe.beast .powerbox:not(.off) .glv{display:block}
    底色已在 19 章按参考 GIF 实测取纯红，这里只钉边框 */
 body.roe[data-skin="roe-beast"] .mode.active,
 body.roe[data-skin="roe-beast"] .powerbox:not(.off){
-  border-color:rgba(255,140,152,.72);
+  border-color:var(--btnRim);
 }
 body.roe[data-skin="roe-beast"] .mode.inactive{
-  border-color:rgba(255,140,152,.42);
+  border-color:var(--btnRim);
 }
 /* 未抬起：底板 #700a11、文字 #920d15 —— 参考帧实测（跑马灯最暗一档），
    文字只比底板亮 R+34，边缘锐利无外晕；跑马灯照亮时底板到 #b40a16、文字到 #d60d1a。
@@ -325,8 +325,8 @@ body.roe[data-skin="roe-beast"].zero:not(.clk) .dangercell.on{
 }
 body.roe[data-skin="roe-beast"].zero:not(.clk) .dangercell::before{
   animation:none;
-  background:var(--subBg);
-  border-color:rgba(230,140,158,.62);
+  background:var(--subBg) border-box;
+  border-color:var(--btnRim);
   box-shadow:var(--wall);
 }
 body.roe[data-skin="roe-beast"].zero:not(.clk) .dangercell .dstk{
