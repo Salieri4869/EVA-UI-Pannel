@@ -336,8 +336,8 @@
 /* ═══ 行为层 ═══════════════════════════════════════════════════
    状态只写 mode / viewMode / roe / beast / isDanger / atFieldOpt，
    覆盖项：barOverride / blueOpt / debugForce（控制台锁）/ ruleForce（规则触发）。
-   render() → syncBody() 算成 body 类，CSS 只看类：
-   roe 配色 · beast 獣化 · pw 通电 · clk 时钟 · zero 归零 · danger 最后 7 秒 · reserve 予備 · blue 蓝滤镜
+   render() → syncBody() 写 data-skin（皮肤）与 body 类（状态），CSS 两者都读：
+   data-skin 皮肤 · roe 配色 · beast 獣化 · pw 通电 · clk 时钟 · zero 归零 · danger 告急 · reserve 予備 · blue 蓝滤镜
    分节：01 常量 02 DOM 03 乱码 04 数码管 05 状态量 06 倒计时 07 时钟 08 渲染 09 交互 10 獣化 */
 
 /* ── 01 常量 ─────────────────────────────────────────────── */
@@ -488,6 +488,7 @@ function clearDotDither(){
   if (!dotsDithered) return;
   dotsDithered = false;
   for (const dot of countdownDotEls) dot.style.opacity = '';
+  for (const dot of clockDotEls) dot.style.opacity = '';
 }
 
 function drawCountdown(ms){
@@ -803,70 +804,37 @@ function blueScope(){
 /* 内置铁律：倒计时运行中进入最后 7 秒（非时钟态），红必须显示、滤镜让位；控制台锁仍优先 */
 function ironDanger(){ return isRunning && !isClockMode() && remainingMs <= DANGER_AT_MS; }
 function atFieldScope(){ return roe && !beast && !eva05; }
-function atFieldActive(){ return (atFieldOpt || (ruleForce.atField && ruleAxisActive())) && atFieldScope() && !ironDanger(); }
+/* 规则予备在场时 A.T 让位（规则蓝是显式意图）；手动 A.T 照常 */
+function atFieldActive(){
+  if (ruleForce.blue && ruleAxisActive() && roe && !beast && !eva05 && !ironDanger()) return false;
+  return (atFieldOpt || (ruleForce.atField && ruleAxisActive())) && atFieldScope() && !ironDanger();
+}
 
 function blueActive(){
-  if (atFieldActive()) return false;
   if (debugForce.blue !== null) return debugForce.blue;
-  if (ruleForce.blue && ruleAxisActive() && roe && !beast && !eva05 && !ironDanger()) return true;   /* 规则予备：让位给内置告急 */
+  /* 规则予备是显式意图，压过手动 A.T；让位给内置告急 */
+  if (ruleForce.blue && ruleAxisActive() && roe && !beast && !eva05 && !ironDanger()) return true;
+  if (atFieldActive()) return false;   /* 手动蓝仍让位给 A.T */
   const k = blueScope();
   return !!k && blueOpt[k] && !(k === 'reserve' && isDanger && !isClockMode());
 }
 
-/* ══ 单值裁决层（改造版）══════════════════════════════════════
-   resolve() 是皮肤与 DANGER 相位的唯一裁决点。
-   皮肤维 → data-skin 单值；DANGER 抬起/动效 → data-lift / data-motion 单值。
-   告急(alarm) 是状态输入，不当滤镜源：怎样影响皮肤由这里一处决定。
-   状态维（clk/zero/reserve/cdrun/pw/off）仍是独立 class，正交叠加。
-   ─────────────────────────────────────────────────────────── */
-function resolveSkin(){
-  const isClock = isClockMode();
-  const blue = blueActive(), atField = atFieldActive();
-  const forcedDanger = debugForce.danger === true || ruleDangerActive();
-  const fullRed = isDanger && (!isClock || forcedDanger) && !blue && !eva05 && !atField;
-  if (!roe) return fullRed ? 'eoe-danger' : 'eoe';
-  if (eva05) return 'roe-e05';
-  if (atField) return 'roe-at-field';
-  if (blue) return 'roe-blue';
-  if (beast) return 'roe-beast';
-  if (fullRed) return 'roe-danger';
-  return 'roe';
-}
-/* DANGER 相位：抬起(lift) 与 动效(motion) 正交，各取单值。
-   pop=开机瞬闪一次；flat/up 描述静态位置；motion 描述周期动画。 */
-function resolveDanger(){
-  const isClock = isClockMode();
-  const blue = blueActive(), atField = atFieldActive();
-  const forcedDanger = debugForce.danger === true || ruleDangerActive();
-  const fullRed = isDanger && (!isClock || forcedDanger) && !blue && !eva05 && !atField;
-  const atDanger = isDanger && !isClock && atField;
-  const edanger = isDanger && eva05 && (!isClock || forcedDanger);
-  const zeroLive = mode === MODE_ZERO && !isClock;
-  let lift = 'flat', motion = 'none';
-  if (!roe){
-    motion = fullRed ? 'blink' : (zeroLive ? 'zero' : (isRunning && !isClock && !blue ? 'pulse' : 'none'));
-  } else if (eva05){
-    lift = 'up';
-  } else if (atField){
-    lift = 'up';
-    motion = atDanger ? 'blink' : (racingLive && !zeroLive && !atField ? 'none' : (racingLive && !zeroLive ? 'at' : 'none'));
-  } else if (beast){
-    lift = 'up'; motion = 'alert';
-  } else if (blue){
-    lift = 'flat';
-  } else if (fullRed || zeroLive || (mode === MODE_INTERNAL && !isClock)){
-    lift = 'up';
-  }
-  if (edanger) motion = 'none';
-  return {lift, motion};
-}
+/* 皮肤裁决：data-skin 单值，CSS 正向消费；皮肤互斥在此一处定。
+   DANGER 的抬起/动效由三层 keyframes + 开机瞬态时间线驱动，
+   走 .on/.boot/.danger/.beast/.atDanger/.edanger/.zero/.cdrun 组合，不适合压成单值。 */
 function resolve(){
-  const b = document.body;
-  b.dataset.skin = resolveSkin();
-  const d = resolveDanger();
-  b.dataset.lift = d.lift;
-  b.dataset.motion = d.motion;
-  b.dataset.alarm = (isDanger && !isClockMode()) ? '1' : '0';
+  const isClock = isClockMode();
+  const blue = blueActive(), atField = atFieldActive();
+  const forcedDanger = debugForce.danger === true || ruleDangerActive();
+  const fullRed = isDanger && (!isClock || forcedDanger) && !blue && !eva05 && !atField;
+  let skin;
+  if (!roe) skin = fullRed ? 'eoe-danger' : 'eoe';
+  else if (eva05) skin = 'roe-e05';
+  else if (atField) skin = 'roe-at-field';
+  else if (blue) skin = 'roe-blue';
+  else if (beast) skin = 'roe-beast';
+  else skin = fullRed ? 'roe-danger' : 'roe';
+  document.body.dataset.skin = skin;
 }
 
 /* body 上的类：全部由当前状态算出，无缓存。render() 与 setDanger()（跨 7 秒线）都只调它 */
@@ -975,7 +943,11 @@ function render(){
   }
   ui.modeExt.classList.toggle('resv', isReserve);
   ui.segWrap.classList.toggle('idle', !isClock && !internal && !isReserve);
-  ui.dangerCell.classList.toggle('on', internal && !isClock);
+  /* 整屏红真正显示时 DANGER 也点亮，时钟态的规则红才不会红字配蓝底；
+     atField/eva05/blue 在场时红被压住，不改 DANGER 的点亮判定 */
+  const redShown = isDanger && !blueActive() && !atFieldActive() && !eva05;
+  const dangerOn = (internal && !isClock) || redShown;
+  ui.dangerCell.classList.toggle('on', dangerOn);
   ui.powerBox.classList.toggle('off', !powered);
 
   const zeroLook = zero && !isClock;
@@ -1238,7 +1210,11 @@ window.EVA = {
 window.EVA_CFG.mount({
   onFire: act => applyActions([act]),
   onConfigChange: () => {
+    /* 规则是"闹钟"语义：只在跨过设定时刻那秒生效一次，过去的时间点要等明天。
+       改配置重置 fired，让改过的动作能在下次跨点重新触发；不立即进滤镜。 */
+    window.EVA_CFG.resetFired('clock');
     clearRuleForce();
+    beast = false;
     isDanger = realDanger();
     durationMs = window.EVA_CFG.durationMs;
     if (mode === MODE_ZERO && !isClockMode()){ remainingMs = 0; drawCountdown(0); }

@@ -117,11 +117,19 @@
   }
 
   function resetFired(axis){
-    if (!axis || axis === 'countdown'){
+    /* 清 fired 用 Set 按轴过滤，避免误清另一轴的规则标记；
+       prev 一并删除，下次 checkRules 重建基准（闹钟语义：从改配置后的下一秒重新等跨点） */
+    if (!axis){
       fired.clear();
       delete prevVal.countdown;
+      delete prevVal.clock;
+      return;
     }
-    if (!axis || axis === 'clock') delete prevVal.clock;
+    for (const r of state.rules){
+      if (r.axis === axis) fired.delete(r.id);
+    }
+    if (axis === 'countdown') delete prevVal.countdown;
+    if (axis === 'clock') delete prevVal.clock;
   }
 
   /* 检查本次是否跨过规则时间点；返回需要执行的动作数组
