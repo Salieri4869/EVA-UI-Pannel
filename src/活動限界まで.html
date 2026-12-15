@@ -326,6 +326,7 @@
 <script src="./js/random.js"></script>
 <script src="./js/glitch.js"></script>
 <script src="./js/config.js"></script>
+<script src="./js/roe-delay.js"></script>
 <script src="./js/seven-seg.js"></script>
 <script src="./js/wallpaper-bridge.js"></script>
 <script>
@@ -352,7 +353,7 @@ const BLEED   = cssPx('--bleed');
 let durationMs      = window.EVA_CFG.durationMs;  /* 一轮时长：默认 5 分钟，可由配置模块改 */
 const DANGER_AT_MS  = 7000;           /* 最后 7 秒进入警戒色 */
 const SEG_LIGHT_MS  = 100;            /* 乱码前全部数码管点亮 */
-const SCRAMBLE_MS   = 200;            /* 切入内部时的乱码时长 */
+const SCRAMBLE_MS   = 300;            /* 切入内部时的乱码时长 */
 const SCRAMBLE_HOLD = 75;             /* 乱码帧间隔 */
 const HOLD_MS       = 600;            /* 定格 5:00.00 让眼睛看清 */
 const BOOT_OFF_MS   = 200;            /* 5:00:00 − 200ms = 4:59:80 */
@@ -681,6 +682,7 @@ function startCountdown(){
     clearDotDither();
     const preDigits = cdDigits();
     for (let i = 0; i < preDigits.length; i++) setDigitMask(preDigits, i, 0x7F);
+    window.EVARoeDelay.flash();
   } else {
     drawScramble();
   }
@@ -696,12 +698,14 @@ function startCountdown(){
     if (preLit && elapsed >= preLight){
       preLit = false;
       setLive(false);
+      window.EVARoeDelay.unflash();
       drawScramble();
     }
     if (elapsed >= preLight + SCRAMBLE_MS){
       scrambleRaf = 0;
       setLive(true);
       drawCountdown(durationMs);
+      if (window.EVARoeDelay.isLocked()){ window.EVARoeDelay.clear(true); render(); }
       holdTimeout = setTimeout(() => {
         holdTimeout = 0;
         endTime = performance.now() + remainingMs;
@@ -764,7 +768,7 @@ function syncCountdown(){
     }
     return;
   }
-  if (viewMode !== VIEW_COUNTDOWN) freezeCountdown();
+  if (viewMode !== VIEW_COUNTDOWN){ window.EVARoeDelay.clear(isInternal()); freezeCountdown(); }
   else if (isFrozen) resumeCountdown();
   else if (!isRunning) startCountdown();
 }
@@ -935,13 +939,15 @@ function render(){
     ui.extEN.textContent = isReserve ? 'AUXILIARY' : 'EXTERNAL';
   }
 
-  for (const [el, isOn] of [[ui.modeExt, powered && !internal], [ui.modeInt, internal]]){
+  const btnInternal = window.EVARoeDelay.visualInternal(internal);
+  for (const [el, isOn] of [[ui.modeExt, powered && !btnInternal], [ui.modeInt, btnInternal]]){
     el.classList.toggle('active', isOn);
     el.classList.toggle('inactive', !isOn);
     el.classList.toggle('dead', !powered);
     el.tabIndex = powered ? 0 : -1;
   }
   ui.modeExt.classList.toggle('resv', isReserve);
+  window.EVARoeDelay.syncClass();
   ui.segWrap.classList.toggle('idle', !isClock && !internal && !isReserve);
   /* 整屏红真正显示时 DANGER 也点亮，时钟态的规则红才不会红字配蓝底；
      atField/eva05/blue 在场时红被压住，不改 DANGER 的点亮判定 */
@@ -966,12 +972,14 @@ function render(){
   syncCountdown();
   if (beast) startBeast(); else stopBeast();
   if (window.EVA_GLITCH) window.EVA_GLITCH(beast);
+  if (window.EVA_CFG && window.EVA_CFG.sync) window.EVA_CFG.sync();
 }
 
 /* 模式变更的统一收尾：可选改 mode，清手动档位并重渲染 */
 function applyMode(next){
   if (next !== undefined) mode = next;
   barOverride = null;
+  if (mode !== MODE_INTERNAL) window.EVARoeDelay.clear(false);
   render();
 }
 /* 予備不支持当前操作时退回外部（时钟 / EVA05 共用） */
@@ -999,12 +1007,16 @@ function onPowerClick(){
 /* 内部：只有已通电、且当前不是「已经在内部」时才生效 */
 function onInternalClick(){
   if (mode === MODE_OFF || mode === MODE_INTERNAL) return;   /* 归零时再点 = 重新开始 */
+  window.EVA_CFG.resetGlyphs();
+  if (!window.EVARoeDelay.tryLock(roe && !eva05 && viewMode === VIEW_COUNTDOWN && mode !== MODE_ZERO))
+    window.EVARoeDelay.clear(false);
   applyMode(MODE_INTERNAL);
 }
 
 /* 外部 / 予備 是同一块按钮：内部时点它先退到外部，再点一次才进予備 */
 function onExternalClick(){
   if (mode === MODE_OFF) return;
+  window.EVA_CFG.resetGlyphs();
   if (isInternal()){ applyMode(MODE_EXTERNAL); return; }   /* 内部 → 外部：回到外部的默认档 */
   if (viewMode !== VIEW_COUNTDOWN) return;
   if (eva05) return;                                            /* EVA05 没有予備 */
@@ -1217,6 +1229,7 @@ window.EVA_CFG.mount({
     beast = false;
     isDanger = realDanger();
     durationMs = window.EVA_CFG.durationMs;
+    window.EVARoeDelay.clearIfDisabled(isInternal());
     if (mode === MODE_ZERO && !isClockMode()){ remainingMs = 0; drawCountdown(0); }
     render();
   },

@@ -299,6 +299,18 @@ body.roe.zero:not(.clk) .mode.inactive{
 }
 body.roe .mode.inactive .zebra{opacity:var(--zebraInactiveOpacity,0)}
 
+/* ── ROE 外部斑马条 + 切内部启动期（参考 EVA:破 33分17秒）────────────
+   ROE 普通「外部」常态不带斑马条（予備 .resv 的白斜纹是另一状态，保留）。
+   启动期动画顺序：
+     ① 点内部 → mode 已 internal 但外部仍 active（抬起延后），斑马条维持隐藏；
+     ② 全亮 8888 → .zeb-flash 闪一次；
+     ③ 进乱码 → JS 撤掉 .zeb-flash 收起、DANGER 抬起；
+     ④ 定格 5:00.00 → JS 清 btnDelay，外部转 inactive，斑马条自然消失。
+   用 #modeExternal 提权压过 .mode.active 的默认 opacity:1。 */
+body.roe #modeExternal:not(.resv) .zebra{opacity:0}
+body.roe #modeExternal:not(.resv).zeb-flash .zebra{animation:extZebFlash .1s steps(1,end) 1}
+@keyframes extZebFlash{0%,49%{opacity:1}50%,100%{opacity:0}}
+
 body.roe .cell{
   border-color:var(--rimW);background:var(--glassV);color:#d2f1ff;
   box-shadow:none;

@@ -448,3 +448,16 @@ body.reserve .segwrap{animation:resvFade 1.5s ease-in-out infinite}
 }
 .hinthot:hover ~ .hint{opacity:1;transform:translate(-50%,0)}
 .box:focus-visible,.cell:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+
+/* 配置开关「ROE显示配置」五项：内部文字 / 内部斑马条 / 外部文字 / 外部斑马条 / 裏代码。
+   默认全开＝现状不变；只动 visibility，不影响抬起 / 斑马条 opacity 规则 / 几何。
+   ⛔ 作用域 ROE 系（含蓝 / AT，排除 EVA05），任何时候生效，不看 mode。 */
+body[data-skin^="roe"]:not([data-skin="roe-e05"]).no-int-text  #modeInternal :is(.jp,.en){visibility:hidden}
+body[data-skin^="roe"]:not([data-skin="roe-e05"]).no-int-zebra #modeInternal .zebra{visibility:hidden}
+body[data-skin^="roe"]:not([data-skin="roe-e05"]).no-ext-text  #modeExternal :is(.jp,.en){visibility:hidden}
+body[data-skin^="roe"]:not([data-skin="roe-e05"]).no-ext-zebra #modeExternal .zebra{visibility:hidden}
+body[data-skin^="roe"]:not([data-skin="roe-e05"]).no-subbox  #subBox{visibility:hidden}
+/* 斑马条「·显」= 强制显示：压掉 ROE 常态的 opacity:0，让它临时可见。
+   不用 !important：予備 resvBlink / 归零 zeroB / 启动 extZebFlash 的动画 opacity 仍能接管。 */
+body[data-skin^="roe"]:not([data-skin="roe-e05"]).force-int-zebra  #modeInternal .zebra,
+body[data-skin^="roe"]:not([data-skin="roe-e05"]).force-ext-zebra  #modeExternal .zebra{opacity:1}

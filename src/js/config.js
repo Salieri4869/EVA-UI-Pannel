@@ -34,8 +34,20 @@
     };
   }
 
+  /* ROE 显示配置：字 / 斑马条 / subbox 五项显隐。
+     ⛔ 纯内存态，不写 localStorage（无记忆）：点内部/外部或刷新即全部复原，避免干扰启动动画。 */
+  const GLYPH_KEYS = ['intText','intZebra','extText','extZebra','subBox'];
+  /* 斑马条两项二态：auto=现状（ROE 下本就常隐，等同隐藏）/ on=强制显示；
+     其余三项二态：auto=现状（显示）/ off=隐藏。 */
+  const ZEBRA_KEYS = ['intZebra','extZebra'];
+  const GLYPH_LABEL = { intText:'内部文字', intZebra:'内部斑马条', extText:'外部文字', extZebra:'外部斑马条', subBox:'裏代码' };
+  const GLYPH_SUFFIX = { auto:'', off:'·隐', on:'·显' };
+  let glyphs = {};
+  function resetGlyphState(){ glyphs = {}; for (const k of GLYPH_KEYS) glyphs[k] = 'auto'; }
+  resetGlyphState();
+
   function defaults(){
-    return { durationMs: DEFAULT_MIN * 60000, rules: [], side:'left' };
+    return { durationMs: DEFAULT_MIN * 60000, rules: [], side:'left', roeBreakDelay:false };
   }
 
   function load(){
@@ -48,6 +60,7 @@
         out.durationMs = p.durationMs;
       if (Array.isArray(p.rules)) out.rules = p.rules.filter(isValidRule).map(normRule);
       out.side = p.side === 'right' ? 'right' : 'left';
+      out.roeBreakDelay = p.roeBreakDelay === true;   /* 缺省关闭：默认走旧的即时抬起 */
       return out;
     } catch (e){
       return defaults();
@@ -168,12 +181,60 @@
     return m;
   }
 
+  function setRoeBreakDelay(on){
+    state.roeBreakDelay = !!on;
+    persist();
+    syncFilters();   /* API 直调也同步抽屉按钮状态（幂等） */
+    return state.roeBreakDelay;
+  }
+
+  /* ROE 显示配置：五项各一个 body class，默认全 true＝现状。
+     作用域 ROE 系（含蓝 / AT，排除 EVA05），任何时候生效，不看 mode。 */
+  const GLYPH_CLASS = {
+    intText:'no-int-text', intZebra:'no-int-zebra',
+    extText:'no-ext-text', extZebra:'no-ext-zebra', subBox:'no-subbox',
+    intZebraOn:'force-int-zebra', extZebraOn:'force-ext-zebra'
+  };
+  function applyGlyphs(){
+    for (const k of GLYPH_KEYS){
+      const v = glyphs[k];
+      document.body.classList.toggle(GLYPH_CLASS[k], v === 'off');
+      /* 斑马条「显」态：加 force class，CSS 用 opacity:1 压掉底层隐藏规则 */
+      if (k === 'intZebra' || k === 'extZebra')
+        document.body.classList.toggle(GLYPH_CLASS[k + 'On'], v === 'on');
+    }
+  }
+  function setGlyph(key, val){
+    if (!GLYPH_KEYS.includes(key)) return;
+    glyphs[key] = val;
+    applyGlyphs();
+    syncFilters();
+    return glyphs[key];
+  }
+  /* 点击循环：斑马条 auto↔on（默认隐藏 ↔ 强制显示）；其余 auto↔off（显示 ↔ 隐藏） */
+  function cycleGlyph(key){
+    if (!GLYPH_KEYS.includes(key)) return;
+    const cur = glyphs[key];
+    let next;
+    if (ZEBRA_KEYS.includes(key)) next = cur === 'on' ? 'auto' : 'on';
+    else next = cur === 'auto' ? 'off' : 'auto';
+    return setGlyph(key, next);
+  }
+  /* 点内部 / 外部 / 刷新时复原全部显隐：只清内存态与 class，不碰持久化配置 */
+  function resetGlyphs(){
+    resetGlyphState();
+    applyGlyphs();
+    syncFilters();
+  }
+
   function resetAll(){
     state = defaults();
     fired.clear();
     delete prevVal.countdown;
     delete prevVal.clock;
     save();
+    resetGlyphState();
+    applyGlyphs();
     if (typeof hooks.onConfigChange === 'function') hooks.onConfigChange(state);
     renderRules();
     syncDurInputs();
@@ -293,6 +354,7 @@
       '.cfg-side button[aria-pressed="true"]{border-color:var(--hintC);background:rgba(255,255,255,.12)}',
       '.cfg-close{position:absolute;top:10px;right:12px;line-height:1;padding:2px 8px}',
       '.cfg-panel h3{font-size:13px;font-weight:500;margin:0 0 8px;padding-right:28px;color:var(--hintC);text-shadow:var(--hintGlow)}',
+      '.cfg-temp{font-size:11px;font-weight:400;margin-left:6px;opacity:.72}',
       '.cfg-sec{padding:8px 0;border-top:1px solid var(--hintRim)}',
       '.cfg-sec:first-of-type{border-top:0}',
       '.cfg-panel input,.cfg-panel select,.cfg-panel button{',
@@ -302,7 +364,7 @@
       '.cfg-panel button{cursor:pointer}',
       '.cfg-panel button:hover{border-color:var(--hintC)}',
       '.cfg-panel button:disabled{opacity:.45;cursor:default}',
-      '.cfg-filter[aria-pressed="true"]{border-color:var(--hintC);background:rgba(255,255,255,.12)}',
+      '.cfg-filter[aria-pressed="true"],.cfg-opt-roeDelay[aria-pressed="true"],.cfg-glyph[aria-pressed="true"]{border-color:var(--hintC);background:rgba(255,255,255,.12)}',
       '.cfg-hms{display:inline-flex;align-items:center;gap:2px}',
       '.cfg-hms input{width:32px;padding:3px 2px;text-align:center;',
         '-webkit-appearance:textfield;appearance:textfield}',
@@ -339,6 +401,26 @@
     if (atFieldBtn){
       atFieldBtn.setAttribute('aria-pressed', s.atField ? 'true' : 'false');
       atFieldBtn.disabled = !s.atFieldScope;
+    }
+    const delayBtn = panelEl.querySelector('.cfg-opt-roeDelay');
+    if (delayBtn){
+      delayBtn.setAttribute('aria-pressed', state.roeBreakDelay ? 'true' : 'false');
+      /* 「ROE破动画延迟」只在 ROE 系（含蓝 / AT）可开，EVA05 与 EOE 禁用。
+         ⛔ 用 data-skin 单值裁决，和主脚本 onInternalClick 的 roe && !eva05 同源。 */
+      const skin = document.body.dataset.skin || '';
+      delayBtn.disabled = !(skin.indexOf('roe') === 0 && skin !== 'roe-e05');
+    }
+    /* ROE 显示配置：ROE 系（含蓝 / AT，排除 EVA05）任何时候都可改 */
+    const skin = document.body.dataset.skin || '';
+    const glyphScope = skin.indexOf('roe') === 0 && skin !== 'roe-e05';
+    for (const k of GLYPH_KEYS){
+      const b = panelEl.querySelector('.cfg-glyph[data-glyph="' + k + '"]');
+      if (b){
+        const v = glyphs[k];
+        b.textContent = GLYPH_LABEL[k] + GLYPH_SUFFIX[v];
+        b.setAttribute('aria-pressed', v === 'auto' ? 'false' : 'true');
+        b.disabled = !glyphScope;
+      }
     }
   }
 
@@ -385,9 +467,18 @@
       '<div class="cfg-sec"><h3>滤镜</h3>' +
         '<button class="cfg-filter cfg-filter-blue" type="button" aria-pressed="false">予备滤镜</button> ' +
         '<button class="cfg-filter cfg-filter-atField" type="button" aria-pressed="false">A.T Field 滤镜</button></div>' +
+      '<div class="cfg-sec"><h3>动画</h3>' +
+        '<button class="cfg-opt-roeDelay" type="button" aria-pressed="false">ROE破动画延迟</button></div>' +
+      '<div class="cfg-sec"><h3>ROE显示配置<span class="cfg-temp">临时</span></h3>' +
+        '<button class="cfg-glyph" data-glyph="intText" type="button" aria-pressed="true">内部文字</button> ' +
+        '<button class="cfg-glyph" data-glyph="intZebra" type="button" aria-pressed="true">内部斑马条</button> ' +
+        '<button class="cfg-glyph" data-glyph="extText" type="button" aria-pressed="true">外部文字</button> ' +
+        '<button class="cfg-glyph" data-glyph="extZebra" type="button" aria-pressed="true">外部斑马条</button> ' +
+        '<button class="cfg-glyph" data-glyph="subBox" type="button" aria-pressed="true">裏代码</button></div>' +
       '<div class="cfg-sec cfg-hint">TAB：打开 / 关闭本配置（手机从侧边边缘向内滑打开）· 「主電源供給システム」断电重启 · 「内部 / 外部」切换供电模式 ·「活動限界まで」左侧小方块 [倒计时 / 24H / 12H ]时钟 · 左下角斜槽：EOE → ROE → ROE EVA-05 配色 · 獣化（Esc 退出）</div>';
     document.body.appendChild(panelEl);
     applySide();
+    applyGlyphs();
     renderRules();
     syncFilters();
 
@@ -463,6 +554,20 @@
         syncFilters();
       });
     });
+    panelEl.querySelector('.cfg-opt-roeDelay').addEventListener('click', () => {
+      const skin = document.body.dataset.skin || '';
+      if (!(skin.indexOf('roe') === 0 && skin !== 'roe-e05')) return;   /* 非 ROE/EVA05 不可开 */
+      setRoeBreakDelay(!state.roeBreakDelay);
+      syncFilters();
+    });
+    panelEl.querySelectorAll('.cfg-glyph').forEach(btn => {
+      btn.addEventListener('click', () => {
+        /* ⛔ 二次守卫：ROE 系（含蓝 / AT，排除 EVA05），和 syncFilters 的 disabled 同源 */
+        const skin = document.body.dataset.skin || '';
+        if (!(skin.indexOf('roe') === 0 && skin !== 'roe-e05')) return;
+        cycleGlyph(btn.dataset.glyph);
+      });
+    });
     panelEl.querySelector('.cfg-side-left').addEventListener('click', () => setSide('left'));
     panelEl.querySelector('.cfg-side-right').addEventListener('click', () => setSide('right'));
 
@@ -509,6 +614,8 @@
 
   window.EVA_CFG = {
     get durationMs(){ return state.durationMs; },
+    get roeBreakDelay(){ return state.roeBreakDelay; },
+    get glyphs(){ return Object.assign({}, glyphs); },
     get rules(){ return clone(state.rules); },
     tier,
     format,
@@ -516,6 +623,11 @@
     fireActions,
     resetFired,
     setDuration,
+    setRoeBreakDelay,
+    setGlyph,
+    cycleGlyph,
+    resetGlyphs,                 /* 点内部 / 外部后复原显隐，避免干扰启动动画 */
+    sync: () => syncFilters(),   /* 主脚本 render 后调用：刷新按钮作用域 disabled */
     resetAll,
     addRule,
     removeRule,
