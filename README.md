@@ -273,7 +273,7 @@ EVA-05 另有一套槽位（eva05.css 第 21 章）；红滤镜在 red.css 第 1
 
 ## 许可
 
-界面代码：MIT © 2026。
+界面代码采用 [GNU Affero General Public License v3.0（AGPL-3.0）](./LICENSE) 授权，详见仓库根目录的 `LICENSE` 文件。
 
 `EVA-Matisse_Classic.ttf`、`HelveticaNeue-Bold.otf` 与 `Helvetica.ttf` 版权归各自原作者／发行方，请勿随仓库再分发，使用前请确保已获合法授权。
 

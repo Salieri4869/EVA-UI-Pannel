@@ -273,7 +273,7 @@ EVA-05 has its own slots in eva05.css chapter 21; the red filter is in red.css c
 
 ## License
 
-Interface code: MIT © 2026.
+Interface code is licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0)](./LICENSE) — see the `LICENSE` file in the repository root.
 
 `EVA-Matisse_Classic.ttf`, `HelveticaNeue-Bold.otf` and `Helvetica.ttf` are the property of their respective authors / publishers. Do not redistribute them with this repo; make sure you have a valid license before using them.
 
